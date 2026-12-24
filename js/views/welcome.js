@@ -118,7 +118,7 @@ export function welcomeView(ctx) {
     const weakest = [...scored].sort((a, b) => skills[a][0] / skills[a][1] - skills[b][0] / skills[b][1])[0];
     show(
       h('header', { class: 'block mint hero' },
-        doodle('spark', 'corner'),
+        doodle('flag', 'corner'),
         title(`Start at ${LEVEL_NAMES[level]}`),
         h('p', {}, 'This is a quick placement to choose your course, not an official CEFR, IELTS or TOEFL score.')),
       h('section', {}, h('h2', {}, 'Skills'),

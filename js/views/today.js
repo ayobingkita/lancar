@@ -36,7 +36,7 @@ export function todayView({ state, today }) {
   const partsDone = parts.filter(Boolean).length;
 
   const hero = h('article', { class: 'tile block apricot next' },
-    doodle(session ? ({ speaking: 'bubbles', listening: 'phone', grammar: 'pencil', vocabulary: 'book', writing: 'pencil' }[session.f]) : 'spark', 'corner'),
+    doodle(session ? ({ speaking: 'bubbles', listening: 'phone', grammar: 'pencil', vocabulary: 'book', writing: 'pencil' }[session.f]) : 'flag', 'corner'),
     session
       ? [
           headline('h2', session.t, { class: 'big' }),
@@ -62,7 +62,7 @@ export function todayView({ state, today }) {
     h('p', {}, goalSentence(week, state, today, doneToday)));
 
   const open = openItems(state.homework);
-  const hwTile = h('section', { class: 'tile block butter' },
+  const hwTile = h('section', { class: `tile block butter${open.length ? '' : ' empty'}` },
     h('h2', {}, 'Homework'),
     open.length
       ? h('ul', { class: 'mini' }, open.slice(0, 3).map((item) => {
@@ -73,10 +73,10 @@ export function todayView({ state, today }) {
       : h('p', {}, 'Nothing waiting. Finish a session to get your next task.'),
     open.length > 3 && h('a', { class: 'more', href: '#homework' }, `${open.length - 3} more`));
 
-  const streakTile = h('section', { class: 'tile block blush streak' },
+  const streakTile = h('section', { class: `tile block blush streak${weeks ? '' : ' empty'}` },
     h('h2', {}, 'Streak'),
-    h('p', { class: 'huge' }, String(weeks)),
-    h('p', {}, weeks ? `${weeks === 1 ? 'week' : 'weeks'} in a row on goal. Hit this week to keep it.` : 'weeks. Hit your weekly goal once to start.'));
+    weeks > 0 && h('p', { class: 'huge' }, String(weeks)),
+    h('p', {}, weeks ? `${weeks === 1 ? 'week' : 'weeks'} in a row on goal. Hit this week to keep it.` : 'Hit your weekly goal once to start a streak.'));
 
   const courseTile = h('a', { class: 'tile block mint course-tile', href: '#course' },
     h('h2', {}, `${LEVEL_NAMES[level]} course`),

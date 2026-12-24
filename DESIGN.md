@@ -13,6 +13,8 @@ Tokens live at the top of `css/app.css`. Reading areas stay pale; colour marks t
 | apricot / blush / butter / mint | `#f6b48f` `#f7d3d6` `#f5e6a1` `#a9dcc0` | `#55321f` `#4b2d34` `#433c19` `#1f4531` |
 | go (main action) | `#1f6b4c` | `#86d5ae` |
 
+Evening (dark) is the default; Day and Follow phone are in settings.
+
 ## Type
 
 Familjen Grotesk, one variable file. Headlines uppercase, weight 500. Body 16px.

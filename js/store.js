@@ -19,7 +19,7 @@ export function defaultState(today = dateKey()) {
     level: 'intermediate',
     hardest: null,
     help: false,
-    theme: 'auto',
+    theme: 'dark',
     weekdays: [0, 2, 4],
     minutes: 30,
     goalHistory: [{ from: weekStart(today), goal: 3 }],

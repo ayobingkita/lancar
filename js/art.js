@@ -6,7 +6,7 @@ const ART = {
   phone: ['M36 10c14-3 34-3 46 1 5 30 5 66 1 96-14 4-34 5-47 1-4-32-5-66 0-98Z', 'M50 20c6 1 12 1 18 0', 'M55 96c3 3 7 3 10 0', 'M92 34c8 7 9 20 1 29', 'M100 25c14 13 15 34 1 48'],
   book: ['M60 30C46 18 26 18 12 23c-1 24-1 48 1 72 17-6 34-4 47 7 13-11 30-13 47-7 2-24 2-48 1-72-14-5-34-5-48 7Z', 'M60 31c1 24 0 47 0 70', 'M23 40c10-2 19-1 27 4', 'M23 55c10-2 19-1 27 4', 'M72 43c8-4 17-6 26-4', 'M72 58c8-4 17-6 26-4'],
   pencil: ['M20 100l6-24 58-60c7-6 24 9 18 17L44 92Z', 'M74 27c7 3 13 9 17 17', 'M27 76c8 3 14 9 17 16', 'M20 100l11-3', 'M58 108c16-6 30 5 48-4'],
-  spark: ['M60 12c3 26 11 40 44 46-32 5-41 18-44 48-4-30-13-43-45-48 33-6 42-20 45-46Z', 'M96 16c1 7 4 11 12 12-8 2-11 5-12 13-2-8-5-11-13-13 8-1 11-5 13-12Z'],
+  flag: ['M30 110c-1-34 0-66 1-96', 'M31 20c20-12 34 10 58-2-4 14-4 28 1 42-24 12-38-10-59 1', 'M16 111c11-3 22-3 33 0'],
 };
 
 export function doodle(name, className = '') {
@@ -15,7 +15,7 @@ export function doodle(name, className = '') {
   svg.setAttribute('viewBox', '0 0 120 120');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('class', `doodle ${className}`.trim());
-  (ART[name] ?? ART.spark).forEach((d, i) => {
+  (ART[name] ?? ART.flag).forEach((d, i) => {
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('pathLength', '1');

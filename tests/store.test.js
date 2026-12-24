@@ -40,7 +40,8 @@ test('hostile values are dropped or clamped', () => {
   assert.equal(state.level, 'intermediate');
   assert.deepEqual(state.weekdays, [1]);
   assert.equal(state.minutes, 30);
-  assert.equal(state.theme, 'auto');
+  assert.equal(state.theme, 'dark');
+  assert.equal(st.defaultState(TODAY).theme, 'dark');
   assert.equal(state.help, false);
   assert.equal(state.log.length, 1);
   assert.equal(state.log[0].minutes, 0);

@@ -97,10 +97,10 @@ export function progressView(ctx) {
 
   const el = h('div', { class: 'page progress' },
     h('header', { class: 'block blush hero' },
-      doodle('spark', 'corner'),
+      doodle('flag', 'corner'),
       headline('h1', 'Progress'),
       h('p', {}, log.length ? `${plural(log.length, 'session')} logged so far.` : 'Your weeks fill up here.')),
-    chart(weeks),
+    log.length ? chart(weeks) : h('p', { class: 'muted' }, 'Your 12-week chart appears after your first session.'),
     h('dl', { class: 'facts' }, facts.map(([term, value]) => h('div', {}, h('dt', {}, term), h('dd', {}, value)))),
     h('section', {}, h('h2', {}, 'Placement'),
       h('p', {}, placed ? `${LEVEL_NAMES[placed.level]} on ${formatDate(placed.date, 'date')}. Grammar ${placed.skills.grammar.join('/')}, words ${placed.skills.vocabulary.join('/')}, reading ${placed.skills.reading.join('/')}, listening ${placed.skills.listening.join('/')}.` : 'You have not taken the test yet.'),

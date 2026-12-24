@@ -225,7 +225,7 @@ export function sessionView(ctx) {
   const el = h('div', { class: 'page session' },
     h('header', { class: 'session-head' }, backButton('#today'), bar, barText),
     h('div', { class: 'block blush hero' },
-      doodle(session.checkpoint ? 'spark' : 'cup', 'corner'),
+      doodle(session.checkpoint ? 'flag' : 'cup', 'corner'),
       headline('h1', session.t),
       h('p', { class: 'meta' }, `${LEVEL_NAMES[level]} · Session ${n} of ${TOTAL_SESSIONS} · ${FOCUS[session.f]}${session.checkpoint ? ' · Checkpoint' : ''}`),
       h('p', {}, session.goal)),
