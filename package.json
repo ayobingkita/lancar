@@ -1,0 +1,6 @@
+{
+  "name": "lancar",
+  "private": true,
+  "type": "module",
+  "description": "English course and progress tracker for Indonesian speakers. No build step, no runtime dependencies."
+}
