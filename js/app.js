@@ -63,7 +63,9 @@ function paintFrame() {
   frameKey = key;
   document.documentElement.lang = state.lang === 'en' ? 'en' : 'id';
   nav.setAttribute('aria-label', plain(t('Main')));
-  nav.replaceChildren(...NAV.map(([route, label]) => h('a', { class: 'tab', href: `#${route}`, 'data-route': route }, icon(route), h('span', {}, t(label)))));
+  const tab = (route, label, extra = '', glyph = route) => h('a', { class: `tab${extra}`, href: `#${route}`, 'data-route': route }, icon(glyph), h('span', {}, t(label)));
+  // Settings is a sixth row in the desktop sidebar only; phones keep the gear in the header.
+  nav.replaceChildren(...NAV.map(([route, label]) => tab(route, label)), tab('settings', msg('Settings'), ' tab-settings', 'gear'));
   const gear = document.getElementById('settings-link');
   gear.setAttribute('aria-label', plain(t('Settings')));
   gear.replaceChildren(icon('gear'));

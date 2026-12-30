@@ -162,6 +162,7 @@ button { cursor: pointer; touch-action: manipulation; }
   transition: background-color 0.2s, color 0.2s;
 }
 .tab[aria-current='page'] { background: var(--band); color: #fff; }
+.tab-settings { display: none; }
 :root[data-route='welcome'] .nav, :root[data-route='test'] .nav, :root[data-route='session'] .nav { display: none; }
 
 main { max-width: calc(var(--content) + 2 * var(--s4)); margin: 0 auto; padding: var(--s5) var(--s4); view-transition-name: view; }
@@ -505,7 +506,7 @@ label, legend, .field-label { font-weight: 600; }
 
 /* Desktop: the header and tabs become one sidebar, pinned to the left edge */
 @media (min-width: 960px) {
-  :root { --side: 220px; }
+  :root { --side: 220px; --menu: min(320px, calc(100dvh - 190px)); } /* --menu: six tabs, or less in a short window */
   body { padding-bottom: var(--s6); }
   main { max-width: calc(var(--content) + 2 * var(--s5)); padding-inline: var(--s5); }
   .top { padding-inline: max(var(--s5), calc(50% - 440px)); } /* welcome, test and session keep the top header */
@@ -513,12 +514,15 @@ label, legend, .field-label { font-weight: 600; }
     inset: 80px auto auto 0;
     grid-template-columns: 1fr;
     width: var(--side);
-    max-height: calc(100dvh - 232px); /* short windows: the tabs scroll instead of covering the controls below */
+    height: var(--menu); /* short windows: the tabs scroll instead of covering the controls below */
+    align-content: start;
     overflow-y: auto;
     padding: var(--s1) var(--s3);
     border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.4);
     background: transparent;
   }
+  .tab-settings { display: flex; }
   .tab { flex-direction: row; justify-content: flex-start; gap: var(--s3); min-height: 48px; padding: 0 var(--s3); color: #fff; font-size: var(--t-m); }
   .tab:hover, .tab[aria-current='page'] { background: #fff; color: var(--band); }
   .nav :focus-visible { outline-color: #fff; outline-offset: -3px; }
@@ -528,13 +532,16 @@ label, legend, .field-label { font-weight: 600; }
     inset: 0 auto 0 0;
     flex-direction: column;
     flex-wrap: nowrap;
+    justify-content: flex-start;
     align-items: flex-start;
     width: var(--side);
     padding: var(--s4) var(--s3);
     overflow-y: auto;
   }
-  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .brand { margin: 0; padding: 0 var(--s3); }
-  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .week-label { margin-top: auto; padding: 0 var(--s3); }
+  /* The margin under the brand leaves room for the menu, so language and date sit right below it. */
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .brand { margin: 0 0 calc(var(--menu) + var(--s5)); padding: 0 var(--s3); }
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .week-label { order: 1; padding: 0 var(--s3); }
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) #settings-link { display: none; }
   :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) #toast { left: calc(var(--side) + var(--s4)); }
   #toast { bottom: var(--s5); }
 }
