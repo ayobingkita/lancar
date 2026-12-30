@@ -69,14 +69,14 @@
 
 /* Each level is its own line. --band carries white text; --mark draws lines and stops on the page. */
 :root { --band: #0b57c4; --mark: #0b57c4; --go: var(--band); --on-go: #ffffff; }
-:root[data-level='intermediate'] { --band: #b3122d; --mark: #b3122d; }
+:root[data-level='intermediate'] { --band: #944a50; --mark: #944a50; }
 :root[data-level='advanced'] { --band: #0b6b35; --mark: #0b6b35; }
 :root[data-theme='dark'] { --mark: #8ab8ff; }
-:root[data-theme='dark'][data-level='intermediate'] { --mark: #ff949d; }
+:root[data-theme='dark'][data-level='intermediate'] { --mark: #dfaaac; }
 :root[data-theme='dark'][data-level='advanced'] { --mark: #66d99a; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) { --mark: #8ab8ff; }
-  :root:not([data-theme='light'])[data-level='intermediate'] { --mark: #ff949d; }
+  :root:not([data-theme='light'])[data-level='intermediate'] { --mark: #dfaaac; }
   :root:not([data-theme='light'])[data-level='advanced'] { --mark: #66d99a; }
 }
 
@@ -128,6 +128,11 @@ button { cursor: pointer; touch-action: manipulation; }
 [data-testing] .lang, [data-testing] #settings-link, :root[data-route='welcome'] #settings-link { visibility: hidden; }
 .lang .segmented button[aria-pressed='true'], .top .icon-btn:hover, .top .icon-btn[data-current] { background: #fff; color: var(--band); }
 .top :focus-visible { outline-color: #fff; }
+/* Inside a session the header goes neutral, so the lesson is what stands out. */
+:root[data-route='session'] .top { background: var(--page); color: var(--ink); border-bottom: 1px solid var(--line); }
+:root[data-route='session'] .lang .segmented { border-color: var(--line-strong); }
+:root[data-route='session'] .lang .segmented button[aria-pressed='true'], :root[data-route='session'] .top .icon-btn:hover { background: var(--ink); color: var(--page); }
+:root[data-route='session'] .top :focus-visible { outline-color: var(--ink); }
 .sw { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 .nav {
