@@ -506,9 +506,9 @@ label, legend, .field-label { font-weight: 600; }
 /* Desktop: the tabs become a sidebar */
 @media (min-width: 960px) {
   body { padding-bottom: var(--s6); }
-  .top { padding-left: max(var(--s5), calc(50% - 644px)); padding-right: max(228px, calc(50% - 440px)); }
+  .top { padding-inline: max(var(--s5), calc(50% - 542px)); }
   .nav {
-    inset: 96px auto auto max(var(--s5), calc(50% - 644px)); /* 24px left of the 880px content column */
+    inset: 96px auto auto max(var(--s5), calc(50% - 542px)); /* sidebar, gap and content are centred as one group: 180 + 24 + 880 */
     grid-template-columns: 1fr;
     width: 180px;
     padding: 0;
@@ -517,7 +517,10 @@ label, legend, .field-label { font-weight: 600; }
   }
   .tab { flex-direction: row; justify-content: flex-start; gap: var(--s3); min-height: 48px; padding: 0 var(--s3); font-size: var(--t-m); }
   .tab:hover { background: var(--ink); color: var(--page); }
-  main { max-width: calc(var(--content) + 456px); padding: var(--s5) 228px; }
+  main { max-width: calc(var(--content) + 252px); padding: var(--s5) var(--s5) var(--s5) 228px; }
+  /* No sidebar on these screens, so the column alone is centred. */
+  :root[data-route='welcome'] main, :root[data-route='test'] main, :root[data-route='session'] main { max-width: calc(var(--content) + 48px); padding-inline: var(--s5); }
+  :root[data-route='welcome'] .top, :root[data-route='test'] .top, :root[data-route='session'] .top { padding-inline: max(var(--s5), calc(50% - 440px)); }
   #toast { bottom: var(--s5); }
 }
 
