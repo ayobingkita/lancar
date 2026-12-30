@@ -271,7 +271,7 @@ export const ID = {
   '{n} sessions': '{n} [sesi]',
   'Replace': '[ganti]',
   'Cancel': '[batal]',
-  'Days studied in each of the last 12 weeks. The line marks your goal; green weeks met it.': '[hari] [belajar] dalam 12 [minggu] [terakhir]. Garis menandai [target]; [minggu] hijau tercapai.',
+  'Days studied in each of the last 12 weeks. The line marks your goal; coloured weeks met it.': '[hari] [belajar] dalam 12 [minggu] [terakhir]. Garis menandai [target]; [minggu] berwarna tercapai.',
   'Study by week': '[belajar] per [minggu]',
   'Week': '[minggu]',
   'Days': '[hari]',

@@ -39,4 +39,4 @@ After changing any app file, run `node tools/stamp-sw.mjs` so installed phones p
 | `js/schedule.js`, `store.js`, `homework.js`, `placement.js`, `quiz.js` | rules, covered by tests |
 | `css/app.css` | design: colours, layout, motion |
 
-Font: [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk), SIL Open Font License (`fonts/OFL-FamiljenGrotesk.txt`).
+Font: [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), SIL Open Font License (`fonts/OFL-AtkinsonHyperlegibleNext.txt`).

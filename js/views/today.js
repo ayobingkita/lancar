@@ -1,7 +1,6 @@
 // The dashboard: next session, today's parts, the week, homework, streak, course and skills.
 import { h, icon, linkButton, formatDate, plural } from '../ui.js';
 import { t, msg } from '../i18n.js';
-import { doodle } from '../art.js';
 import { weekSummary, weekStart, streak, nextSession, completed, nextPlannedDay, PHASES, TOTAL_SESSIONS } from '../schedule.js';
 import { getCourse, getSession, LEVEL_NAMES, FOCUS } from '../course.js';
 import { openItems, status } from '../homework.js';
@@ -29,6 +28,7 @@ export function todayView({ state, today }) {
   const done = completed(log, level);
   const weeks = streak(log, state.goalHistory, today);
   const course = getCourse(level);
+  const zone = n ? Math.floor((n - 1) / 4) : 0;
 
   const draft = state.draft?.date === today && state.draft.level === level && state.draft.session === n ? state.draft : null;
   const resuming = draft && (Object.values(draft.checks).some(Boolean) || Object.keys(draft.answers).length > 0);
@@ -38,14 +38,15 @@ export function todayView({ state, today }) {
 
   const hero = h('article', { class: 'card next' },
     h('div', { class: 'next-head' },
-      session
-        ? h('h2', { lang: 'en' }, session.t)
-        : h('h2', {}, t('Course complete')),
-      doodle(session ? ({ speaking: 'bubbles', listening: 'phone', grammar: 'pencil', vocabulary: 'book', writing: 'pencil' }[session.f]) : 'flag')),
+      session && h('span', { class: 'roundel', 'aria-hidden': 'true' }, String(n)),
+      h('h2', session ? { lang: 'en' } : {}, session ? session.t : t('Course complete'))),
     session
       ? [
           h('p', { class: 'meta' }, t('Session {n} of {total} · {focus} · {minutes} min', { n, total: TOTAL_SESSIONS, focus: t(FOCUS[session.f]), minutes: state.minutes })),
           h('p', { class: 'study', lang: 'en' }, session.goal),
+          h('p', { class: 'zone-name', lang: 'en' }, course.units[zone]),
+          h('ol', { class: 'route', 'aria-hidden': 'true' }, course.sessions.slice(zone * 4, zone * 4 + 4).map((s) =>
+            h('li', { class: s.n === n ? 'here' : done.has(s.n) ? 'done' : '' }, h('i'), h('span', {}, String(s.n))))),
           doneToday && h('p', { class: 'status' }, icon('check'), h('span', {}, t('Studied today. Keep going if you like.'))),
           h('div', { class: 'actions' }, linkButton(resuming ? t('Resume session') : doneToday ? t('Do the next one') : t('Start session'), `#session/${level}/${n}`, { variant: 'go' })),
         ]

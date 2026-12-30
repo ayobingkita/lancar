@@ -35,7 +35,7 @@ export function homeworkView(ctx) {
   };
 
   const el = h('div', { class: 'page homework' },
-    pageHead(t('Homework'), waiting.length ? t('{n} waiting. Write it, check it, then compare with the model.', { n: waiting.length }) : t('All clear. Finish a session to get a new task.'), 'pencil'),
+    pageHead(t('Homework'), waiting.length ? t('{n} waiting. Write it, check it, then compare with the model.', { n: waiting.length }) : t('All clear. Finish a session to get a new task.')),
     waiting.length ? h('section', {}, h('h2', {}, t('To do')), waiting.map(card)) : null,
     finished.length ? h('section', {}, h('h2', {}, t('Finished')), finished.map(card)) : null);
 

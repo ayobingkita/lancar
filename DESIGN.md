@@ -1,28 +1,23 @@
-# Design
+# Design B: the line
 
-Borrowed from eatoutskg.gr and softened for daily reading: flat colour blocks, uppercase headlines whose letters drop into place, ink sketches that draw themselves, ruled lists whose active row turns dark, a coloured logo tab.
+Your course is a train line. Sessions are stops, units are zones, checkpoints are interchanges, and the five session parts are the same line at small scale. It answers where you are, what is next and how far is left.
 
 ## Colour
 
-Tokens live at the top of `css/app.css`. Reading areas stay pale; colour marks the block you are in.
-
-| Token | Day | Evening |
-|---|---|---|
-| page | `#f1f5ef` | `#161916` |
-| ink | `#20231f` | `#edf0e8` |
-| apricot / blush / butter / mint | `#f6b48f` `#f7d3d6` `#f5e6a1` `#a9dcc0` | `#55321f` `#4b2d34` `#433c19` `#1f4531` |
-| go (main action) | `#1f6b4c` | `#86d5ae` |
-
-Evening (dark) is the default; Day and Follow phone are in settings.
+Each level is its own line: Beginner blue, Intermediate red, Advanced green. `--band` is a solid fill with white text (header, page sign, main button). `--mark` draws lines and stops on the page and is lighter in the evening theme. Everything else is white, near-black and grey.
 
 ## Type
 
-Familjen Grotesk, one variable file. Headlines uppercase, weight 500. Body 16px.
+Atkinson Hyperlegible Next, chosen so I, l and 1 differ. One scale: 14, 16, 18, 22, 28, 36px (rem). Bottom tab labels 12px. Sentence case.
+
+## Space
+
+One scale: 4, 8, 12, 16, 24, 32, 48px. Content column 880px.
 
 ## Motion
 
-Plays only when a page is newly opened or a state changes. Transform, opacity and stroke only. Everything is visible without it.
+One signature: a finished session draws the line to the next stop. A repeated session stays put. Everything is visible without motion.
 
 ## Do not
 
-Labels above headlines, coloured side stripes, hard offset shadows, emoji as icons.
+Sketches, pastel blocks, letter-drop headlines, labels above headlines, coloured side stripes, hard offset shadows, emoji as icons.

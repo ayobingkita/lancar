@@ -1,7 +1,6 @@
 // One sitting: warm up, learn, practise, real life, homework, then wrap up.
 import { h, icon, button, extLink, segmented, toast, stamp, newId, formatDate, rich } from '../ui.js';
 import { t, msg, plain, sessionsDone, unlockedCount, unlockedWords } from '../i18n.js';
-import { doodle } from '../art.js';
 import { PHASES, TOTAL_SESSIONS, splitMinutes, checkedMinutes, suggestAdvance, nextPlannedDay } from '../schedule.js';
 import { getSession, LEVEL_NAMES, FOCUS } from '../course.js';
 import { recordAnswer, dueReviews } from '../quiz.js';
@@ -182,7 +181,7 @@ export function sessionView(ctx) {
       state.draft = null;
       shownStep.delete(key);
       commit();
-      stamp(date);
+      stamp(date, counted);
       const message = counted ? t('Session {n} done. Your homework is waiting.', { n }) : t('Practice logged. Session {n} stays next.', { n });
       const fresh = unlockedWords(sessionsDone(state.log)).slice(unlockedCount(before)).map(([, en]) => en);
       toast(state.lang === 'mix' && fresh.length ? `${message} ${t('New in English: {words}', { words: fresh.join(', ') })}` : message);

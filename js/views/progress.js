@@ -16,7 +16,7 @@ function chart(weeks) {
       column.style.setProperty('--i', i);
       return column;
     })),
-    h('figcaption', { class: 'muted' }, t('Days studied in each of the last 12 weeks. The line marks your goal; green weeks met it.')),
+    h('figcaption', { class: 'muted' }, t('Days studied in each of the last 12 weeks. The line marks your goal; coloured weeks met it.')),
     h('table', { class: 'sr-only' },
       h('caption', {}, t('Study by week')),
       h('thead', {}, h('tr', {}, [t('Week'), t('Days'), t('Goal'), t('Minutes')].map((label) => h('th', { scope: 'col' }, label)))),
@@ -65,7 +65,7 @@ export function progressView(ctx) {
   });
 
   const el = h('div', { class: 'page progress' },
-    pageHead(t('Progress'), log.length ? t('{sessions} logged so far.', { sessions: plural(log.length, msg('{n} session'), msg('{n} sessions')) }) : t('Your weeks fill up here.'), 'flag'),
+    pageHead(t('Progress'), log.length ? t('{sessions} logged so far.', { sessions: plural(log.length, msg('{n} session'), msg('{n} sessions')) }) : t('Your weeks fill up here.')),
     log.length ? chart(weeks) : h('p', { class: 'muted' }, t('Your 12-week chart appears after your first session.')),
     h('dl', { class: 'facts' }, facts.map(([term, value]) => h('div', {}, h('dt', {}, term), h('dd', {}, value)))),
     h('section', {}, h('h2', {}, t('Skills practised')), h('ul', { class: 'bars' }, skills)),

@@ -47,7 +47,7 @@ export function libraryView({ state, commit, render }) {
       h('li', {}, extLink(href, {}, h('span', { class: 'row-title' }, name), h('span', { class: 'row-note' }, t(what)), icon('external')))))));
 
   const el = h('div', { class: 'page library' },
-    pageHead(t('Library'), t('Free places to practise between sessions.'), 'cup'),
+    pageHead(t('Library'), t('Free places to practise between sessions.')),
     h('section', {}, h('h2', {}, t('Good sources')), sources),
     h('section', {}, h('h2', {}, t('My links')), mine, form));
 

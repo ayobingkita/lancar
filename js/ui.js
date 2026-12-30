@@ -163,10 +163,10 @@ export function toast(message) {
   toast.timer = setTimeout(() => host.replaceChildren(), 4500);
 }
 
-/** A rubber stamp for a finished session. */
-export function stamp(dateKey) {
+/** A finished session moves the train one stop; a repeat stays where it is. */
+export function stamp(dateKey, moved = true) {
   if (reducedMotion()) return;
-  const el = h('div', { class: 'stamp', 'aria-hidden': 'true' }, h('div', {}, h('strong', {}, t('Done')), h('span', {}, formatDate(dateKey, 'full'))));
+  const el = h('div', { class: moved ? 'stamp' : 'stamp stay', 'aria-hidden': 'true' }, h('div', {}, h('strong', {}, t('Done')), h('span', { class: 'hop' }, h('i'), h('b'), h('i')), h('span', {}, formatDate(dateKey, 'full'))));
   document.body.append(el);
-  setTimeout(() => el.remove(), 1600);
+  setTimeout(() => el.remove(), 1800);
 }

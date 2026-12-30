@@ -37,6 +37,7 @@ function commit() {
 
 function applyTheme() {
   const root = document.documentElement;
+  root.dataset.level = state.level;
   if (state.theme === 'auto') delete root.dataset.theme;
   else root.dataset.theme = state.theme;
   const page = getComputedStyle(root).getPropertyValue('--page').trim();
@@ -135,6 +136,7 @@ function paint(route, isNewPage) {
   cleanup = page.cleanup ?? null;
 
   document.documentElement.dataset.route = route.name;
+  document.documentElement.dataset.level = route.level ?? state.level;
   document.title = `${plain(page.title)} · LANCAR`;
   document.getElementById('week-label').textContent = plain(t('Week of {date}', { date: formatDate(weekStart(today), 'date') }));
   document.getElementById('settings-link').toggleAttribute('data-current', route.name === 'settings');

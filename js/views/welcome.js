@@ -1,7 +1,6 @@
 // First visit: three questions, a placement test, the result, then the week. "#test" retakes only the test.
 import { h, icon, button, segmented, headline, toast, reducedMotion, plural, rich } from '../ui.js';
 import { t, msg } from '../i18n.js';
-import { doodle } from '../art.js';
 import { speak, canSpeak } from '../speech.js';
 import { shuffledOrder } from '../quiz.js';
 import { LEVELS, SKILLS, nextLevel, placeLevel, pickSet, skillScores } from '../placement.js';
@@ -42,8 +41,7 @@ export function welcomeView(ctx) {
         h('span', {}, h('strong', {}, t(name)), h('span', {}, t(text))))));
     show(
       h('header', { class: 'page-head' },
-        h('div', {}, title(t('Get lancar in English')), h('p', {}, t('Lancar means fluent. Answer three questions, take a short test, and get a course that fits your week.'))),
-        doodle('bubbles')),
+        h('div', {}, title(t('Get lancar in English')), h('p', {}, t('Lancar means fluent. Answer three questions, take a short test, and get a course that fits your week.')))),
       h('section', {}, h('h2', {}, t('1. How is your English now?')), list),
       h('section', {}, h('h2', {}, t('2. What feels hardest?')),
         segmented(t('Hardest skill'), HARDEST.map(([value, name]) => [value, t(name)]), state.hardest, (v) => { state.hardest = v; commit(); }, 'hard')),
@@ -122,8 +120,7 @@ export function welcomeView(ctx) {
     const weakest = [...scored].sort((a, b) => skills[a][0] / skills[a][1] - skills[b][0] / skills[b][1])[0];
     show(
       h('header', { class: 'page-head' },
-        h('div', {}, title(t('Start at {level}', { level: t(LEVEL_NAMES[level]) })), h('p', {}, t('This is a quick placement to choose your course, not an official CEFR, IELTS or TOEFL score.'))),
-        doodle('flag')),
+        h('div', {}, title(t('Start at {level}', { level: t(LEVEL_NAMES[level]) })), h('p', {}, t('This is a quick placement to choose your course, not an official CEFR, IELTS or TOEFL score.')))),
       h('section', {}, h('h2', {}, t('Skills')),
         h('ul', { class: 'bars' }, scored.map((s) => bar(t(SKILL_NAMES[s]), skills[s][0], skills[s][1]))),
         weakest && h('p', {}, t('Work on {skill} first. Quiz questions you miss in a session come back until you get them right.', { skill: t(SKILL_NAMES[weakest]).toLowerCase() }))),
@@ -168,8 +165,7 @@ export function welcomeView(ctx) {
     describe();
     show(
       h('header', { class: 'page-head' },
-        h('div', {}, title(t('Set your week')), h('p', {}, t('Pick days you can really keep. Three is a strong start.'))),
-        doodle('chair')),
+        h('div', {}, title(t('Set your week')), h('p', {}, t('Pick days you can really keep. Three is a strong start.')))),
       h('section', {}, h('h2', {}, t('Learning days')), dayPicker(weekdays, (days) => { weekdays = days; describe(); }), summary),
       h('section', {}, h('h2', {}, t('Minutes per session')),
         segmented(t('Minutes per session'), MINUTES.map((m) => [m, `${m}`]), state.minutes, (v) => { state.minutes = v; commit(); }, 'minutes')),

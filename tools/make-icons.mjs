@@ -1,10 +1,9 @@
-// Draws the app icons (a speech bubble with two lines) as PNGs, with no dependencies. Run: node tools/make-icons.mjs
+// Draws the app icons (a short line with three stops) as PNGs, with no dependencies. Run: node tools/make-icons.mjs
 import { writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 
-const GREEN = [31, 107, 76];
-const BUTTER = [245, 230, 161];
-const INK = [32, 35, 31];
+const BLUE = [11, 87, 196];
+const WHITE = [255, 255, 255];
 
 const chunk = (type, data) => {
   const body = Buffer.concat([Buffer.from(type), data]);
@@ -16,16 +15,12 @@ const chunk = (type, data) => {
 };
 
 // Shapes on a 0..1 square, as signed distances (negative is inside).
-const ellipse = (x, y) => (Math.hypot((x - 0.5) / 0.34, (y - 0.45) / 0.27) - 1) * 0.27;
-const line = (x, y, x1, x2, atY) => Math.hypot(x - Math.max(x1, Math.min(x2, x)), y - atY) - 0.033;
-const tail = (x, y) => {
-  const points = [[0.29, 0.62], [0.27, 0.82], [0.49, 0.69]];
-  return Math.max(...points.map(([ax, ay], i) => {
-    const [bx, by] = points[(i + 1) % 3];
-    const length = Math.hypot(bx - ax, by - ay);
-    return ((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / length;
-  }));
+const disc = (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) - r;
+const track = (x, y) => {
+  const t = Math.max(0.27, Math.min(0.73, (x + 1 - y) / 2));
+  return Math.hypot(x - t, y - (1 - t)) - 0.055;
 };
+const stops = [[0.27, 0.73], [0.5, 0.5]];
 
 function png(size) {
   const mix = (a, b, distance) => {
@@ -38,8 +33,8 @@ function png(size) {
     for (let px = 0; px < size; px += 1) {
       const x = (px + 0.5) / size;
       const y = (py + 0.5) / size;
-      let color = mix(GREEN, BUTTER, Math.min(ellipse(x, y), tail(x, y)));
-      color = mix(color, INK, Math.min(line(x, y, 0.34, 0.66, 0.39), line(x, y, 0.34, 0.53, 0.52)));
+      let color = mix(BLUE, WHITE, Math.min(track(x, y), disc(x, y, 0.73, 0.27, 0.15), ...stops.map(([cx, cy]) => disc(x, y, cx, cy, 0.12))));
+      color = mix(color, BLUE, Math.min(...stops.map(([cx, cy]) => disc(x, y, cx, cy, 0.06))));
       row.set(color, 1 + px * 3);
     }
     rows.push(row);
