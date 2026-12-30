@@ -7,6 +7,7 @@ An English course and progress tracker for Indonesian speakers. *Lancar* means "
 - **Placement test:** three questions, then sets of six (grammar, vocabulary, reading, listening). 4 of 6 moves up a level.
 - **Your week:** any 1 to 7 days, 20 to 60 minutes per session.
 - **Course:** 3 levels of 24 sessions. Each has a warm-up, a video lesson, a quick check, speaking practice, a role-play, a real-life mission and homework.
+- **Language:** EN, ID, or Campur. Campur starts in Indonesian and turns into English word by word over 24 finished sessions. Course material is always English.
 - **Progress:** dashboard, weekly goal, streak, 12-week chart, homework list, backup file.
 
 ## Good to know
@@ -33,7 +34,7 @@ After changing any app file, run `node tools/stamp-sw.mjs` so installed phones p
 
 | Path | What is there |
 |---|---|
-| `js/data/` | course sessions, test questions, videos, library sites |
+| `js/data/` | course sessions, test questions, videos, library sites, Indonesian interface text |
 | `js/views/` | one file per screen |
 | `js/schedule.js`, `store.js`, `homework.js`, `placement.js`, `quiz.js` | rules, covered by tests |
 | `css/app.css` | design: colours, layout, motion |

@@ -1,5 +1,25 @@
 // Tiny DOM helpers. User text only ever goes in as text nodes, never as HTML.
 import { toUTC } from './schedule.js';
+import { t, msg, plain, splitMarks, getLang } from './i18n.js';
+
+/** Text with switched words as tappable spans. */
+export function rich(text) {
+  if (!text.includes('\u0001')) return [text];
+  const parts = splitMarks(text);
+  const nodes = [];
+  for (let i = 0; i < parts.length; i += 3) {
+    if (parts[i]) nodes.push(document.createTextNode(parts[i]));
+    if (i + 1 < parts.length) {
+      const span = document.createElement('span');
+      span.className = 'sw';
+      span.lang = 'en';
+      span.dataset.id = parts[i + 2];
+      span.textContent = parts[i + 1];
+      nodes.push(span);
+    }
+  }
+  return nodes;
+}
 
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -8,9 +28,11 @@ export function h(tag, props = {}, ...children) {
     if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
     else if (key === 'class') el.className = value;
     else if (key in el && typeof value !== 'string') el[key] = value;
-    else el.setAttribute(key, value === true ? '' : value);
+    else el.setAttribute(key, value === true ? '' : plain(value));
   }
-  el.append(...children.flat(Infinity).filter((c) => c !== false && c !== null && c !== undefined && c !== ''));
+  el.append(...children.flat(Infinity)
+    .filter((c) => c !== false && c !== null && c !== undefined && c !== '')
+    .flatMap((c) => (typeof c === 'string' ? rich(c) : c)));
   return el;
 }
 
@@ -89,11 +111,11 @@ export function confirmButton(label, confirmLabel, action, { variant = 'line', .
         return;
       }
       armed = true;
-      text.textContent = confirmLabel;
+      text.replaceChildren(...rich(confirmLabel));
       btn.classList.add('armed');
       timer = setTimeout(() => {
         armed = false;
-        text.textContent = label;
+        text.replaceChildren(...rich(label));
         btn.classList.remove('armed');
       }, 4000);
     },
@@ -102,7 +124,8 @@ export function confirmButton(label, confirmLabel, action, { variant = 'line', .
 }
 
 /** A headline whose letters drop into place. Screen readers get the plain text. */
-export function headline(tag, text, props = {}) {
+export function headline(tag, source, props = {}) {
+  const text = plain(source);
   let i = 0;
   const words = text.split(' ').map((word) =>
     h('span', { class: 'word' }, [...word].map((letter) => {
@@ -124,9 +147,9 @@ const DATE_FORMATS = {
   full: { weekday: 'short', day: 'numeric', month: 'short' },
 };
 
-export const formatDate = (key, style) => new Intl.DateTimeFormat('en-GB', { ...DATE_FORMATS[style], timeZone: 'UTC' }).format(toUTC(key));
+export const formatDate = (key, style) => new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'id-ID', { ...DATE_FORMATS[style], timeZone: 'UTC' }).format(toUTC(key));
 
-export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const plural = (n, one, many) => t(n === 1 ? one : many, { n });
 
 export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -142,7 +165,7 @@ export function toast(message) {
 /** A rubber stamp for a finished session. */
 export function stamp(dateKey) {
   if (reducedMotion()) return;
-  const el = h('div', { class: 'stamp', 'aria-hidden': 'true' }, h('div', {}, h('strong', {}, 'Done'), h('span', {}, formatDate(dateKey, 'full'))));
+  const el = h('div', { class: 'stamp', 'aria-hidden': 'true' }, h('div', {}, h('strong', {}, t('Done')), h('span', {}, formatDate(dateKey, 'full'))));
   document.body.append(el);
   setTimeout(() => el.remove(), 1600);
 }

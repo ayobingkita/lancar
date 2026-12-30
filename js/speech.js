@@ -1,5 +1,6 @@
 // Read-aloud and record-and-compare. Recordings stay in memory: never saved, never sent.
-import { h, button, toast } from './ui.js';
+import { h, button, toast, rich } from './ui.js';
+import { t, plain } from './i18n.js';
 
 export const canSpeak = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 export const canRecord = () => !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
@@ -11,11 +12,11 @@ function voice() {
 
 export function speak(text, rate = 0.95) {
   if (!canSpeak()) {
-    toast('This browser cannot read aloud. Try Chrome or Safari.');
+    toast(t('This browser cannot read aloud. Try Chrome or Safari.'));
     return false;
   }
   speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
+  const utterance = new SpeechSynthesisUtterance(plain(text));
   utterance.lang = 'en-US';
   utterance.rate = rate;
   const chosen = voice();
@@ -25,8 +26,8 @@ export function speak(text, rate = 0.95) {
 }
 
 export const listenButtons = (text) => h('span', { class: 'listen' },
-  button('Listen', { variant: 'line small', iconName: 'sound', onclick: () => speak(text) }),
-  button('Slow', { variant: 'line small', onclick: () => speak(text, 0.65) }));
+  button(t('Listen'), { variant: 'line small', iconName: 'sound', onclick: () => speak(text) }),
+  button(t('Slow'), { variant: 'line small', onclick: () => speak(text, 0.65) }));
 
 /**
  * One recorder per screen. control() returns a Record button with its own playback;
@@ -37,17 +38,17 @@ export function createRecorder() {
   const urls = new Set();
   let closed = false;
 
-  function control(label = 'Record yourself') {
-    if (!canRecord()) return h('span', { class: 'muted' }, 'Recording is not supported here. Say it aloud instead.');
+  function control(label = t('Record yourself')) {
+    if (!canRecord()) return h('span', { class: 'muted' }, t('Recording is not supported here. Say it aloud instead.'));
     const host = h('span', { class: 'recorder' });
-    const player = h('audio', { controls: true, hidden: true, 'aria-label': 'Your recording' });
+    const player = h('audio', { controls: true, hidden: true, 'aria-label': t('Your recording') });
     const text = h('span', {}, label);
     const btn = h('button', { type: 'button', class: 'btn btn-line small record', 'aria-pressed': 'false' }, text);
 
     const idle = () => {
       btn.classList.remove('live');
       btn.setAttribute('aria-pressed', 'false');
-      text.textContent = 'Record again';
+      text.replaceChildren(...rich(t('Record again')));
     };
 
     btn.addEventListener('click', async () => {
@@ -58,7 +59,7 @@ export function createRecorder() {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch {
-        return toast('The microphone is blocked. Allow it in your browser settings, or just say it aloud.');
+        return toast(t('The microphone is blocked. Allow it in your browser settings, or just say it aloud.'));
       }
       if (closed || active) return stream.getTracks().forEach((t) => t.stop());
       const media = new MediaRecorder(stream);
@@ -86,7 +87,7 @@ export function createRecorder() {
       media.start();
       btn.classList.add('live');
       btn.setAttribute('aria-pressed', 'true');
-      text.textContent = 'Stop recording';
+      text.replaceChildren(...rich(t('Stop recording')));
     });
     host.append(btn, player);
     return host;

@@ -127,7 +127,13 @@ button { cursor: pointer; touch-action: manipulation; }
   text-decoration: none;
 }
 .brand svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.week-label { padding-top: calc(18px + env(safe-area-inset-top)); color: var(--muted); font-size: 0.875rem; }
+.week-label { padding-top: calc(18px + env(safe-area-inset-top)); margin-left: auto; color: var(--muted); font-size: 0.875rem; }
+.lang { padding-top: calc(8px + env(safe-area-inset-top)); }
+.lang .segmented { flex-wrap: nowrap; gap: 4px; }
+.lang .segmented button { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 0.875rem; }
+@media (max-width: 520px) { .week-label { display: none; } }
+[data-testing] .lang { visibility: hidden; }
+.sw { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 .nav {
   position: fixed;

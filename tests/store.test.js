@@ -42,6 +42,9 @@ test('hostile values are dropped or clamped', () => {
   assert.equal(state.minutes, 30);
   assert.equal(state.theme, 'dark');
   assert.equal(st.defaultState(TODAY).theme, 'dark');
+  assert.equal(state.lang, 'en');
+  assert.equal(st.sanitize({ lang: 'mix' }, TODAY).lang, 'mix');
+  assert.equal(st.sanitize({ lang: 'xx' }, TODAY).lang, 'en');
   assert.equal(state.help, false);
   assert.equal(state.log.length, 1);
   assert.equal(state.log[0].minutes, 0);

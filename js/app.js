@@ -3,7 +3,8 @@ import { dateKey, weekStart } from './schedule.js';
 import { load, save, KEY } from './store.js';
 import { LEVELS } from './placement.js';
 import { loadLevel } from './course.js';
-import { h, icon, toast, reducedMotion, formatDate } from './ui.js';
+import { h, icon, toast, reducedMotion, formatDate, segmented } from './ui.js';
+import { t, msg, plain, setLang, sessionsDone } from './i18n.js';
 import { welcomeView } from './views/welcome.js';
 import { todayView } from './views/today.js';
 import { courseView } from './views/course.js';
@@ -28,7 +29,7 @@ let warnedAboutStorage = false;
 function commit() {
   if (!save(storage, state) && !warnedAboutStorage) {
     warnedAboutStorage = true;
-    toast('This browser is blocking storage, so progress will be lost when you close it.');
+    toast(t('This browser is blocking storage, so progress will be lost when you close it.'));
   }
   applyTheme();
 }
@@ -41,7 +42,7 @@ function applyTheme() {
   if (page) document.querySelector('meta[name="theme-color"]').content = page;
 }
 
-const NAV = [['today', 'Today'], ['course', 'Course'], ['homework', 'Homework'], ['library', 'Library'], ['progress', 'Progress']];
+const NAV = [['today', msg('Today')], ['course', msg('Course')], ['homework', msg('Homework')], ['library', msg('Library')], ['progress', msg('Progress')]];
 const VIEWS = { welcome: welcomeView, test: welcomeView, today: todayView, course: courseView, session: sessionView, homework: homeworkView, library: libraryView, progress: progressView };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
@@ -50,7 +51,35 @@ let shownRoute = null;
 let shownDay = dateKey();
 let drawCount = 0;
 
-nav.append(...NAV.map(([route, label]) => h('a', { class: 'tab', href: `#${route}`, 'data-route': route }, icon(route), h('span', {}, label))));
+let frameKey = '';
+/** Navigation, language switch and skip link: redrawn only when the wording changes. */
+function paintFrame() {
+  const finished = sessionsDone(state.log);
+  setLang(state.lang, finished);
+  const key = `${state.lang}:${finished}`;
+  if (key === frameKey) return;
+  frameKey = key;
+  document.documentElement.lang = state.lang === 'en' ? 'en' : 'id';
+  nav.setAttribute('aria-label', plain(t('Main')));
+  nav.replaceChildren(...NAV.map(([route, label]) => h('a', { class: 'tab', href: `#${route}`, 'data-route': route }, icon(route), h('span', {}, t(label)))));
+  document.querySelector('.skip').textContent = plain(t('Skip to content'));
+  document.getElementById('lang').replaceChildren(segmented(t('Language'), [['en', 'EN'], ['id', 'ID'], ['mix', 'Campur']], state.lang, (value) => {
+    state.lang = value;
+    commit();
+    draw(false);
+    document.querySelector(`[data-key="lang-${value}"]`)?.focus();
+  }, 'lang'));
+}
+
+/** A tapped switched word shows what it was. Inside buttons and links the tap keeps its own job. */
+function showOriginal(event) {
+  const word = event.target.closest?.('.sw');
+  if (word && !word.closest('a, button, label, summary')) toast(`${word.textContent} = ${word.dataset.id}`);
+}
+document.addEventListener('click', showOriginal);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') showOriginal(event);
+});
 
 const go = (hash) => {
   if (location.hash === hash) draw(true);
@@ -77,7 +106,11 @@ function levelsFor(route) {
 function paint(route, isNewPage) {
   const focusKey = document.activeElement?.dataset?.key;
   const scroll = window.scrollY;
+  // A redraw of the same page (for example a language change) keeps what was typed and picked.
+  const typed = isNewPage ? [] : [...view.querySelectorAll('input[id], textarea[id]')].map((el) => [el.id, el.value]);
+  const rated = isNewPage ? null : view.querySelector('[data-key^="rating-"][aria-pressed="true"]')?.dataset.key;
   cleanup?.();
+  paintFrame();
   const today = dateKey();
   shownDay = today;
   const ctx = {
@@ -97,14 +130,20 @@ function paint(route, isNewPage) {
   cleanup = page.cleanup ?? null;
 
   document.documentElement.dataset.route = route.name;
-  document.title = `${page.title} · LANCAR`;
-  document.getElementById('week-label').textContent = `Week of ${formatDate(weekStart(today), 'date')}`;
+  document.title = `${plain(page.title)} · LANCAR`;
+  document.getElementById('week-label').textContent = plain(t('Week of {date}', { date: formatDate(weekStart(today), 'date') }));
   for (const tab of nav.querySelectorAll('.tab')) {
     if (tab.dataset.route === route.name) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   }
   page.el.classList.toggle('enter', isNewPage);
   view.replaceChildren(page.el);
+  for (const [id, value] of typed) {
+    const field = view.querySelector(`#${CSS.escape(id)}`);
+    if (field && field.type !== 'file') field.value = value;
+  }
+  if (rated) view.querySelector(`[data-key="${rated}"]`)?.click();
+  for (const word of view.querySelectorAll('.sw')) if (!word.closest('a, button, label, summary')) word.tabIndex = 0;
 
   if (isNewPage) {
     window.scrollTo(0, 0);
@@ -123,7 +162,7 @@ async function draw(forceNew) {
   try {
     await Promise.all(levelsFor(route).map(loadLevel));
   } catch {
-    view.replaceChildren(h('div', { class: 'page' }, h('p', {}, 'The course could not load. Check your connection, then reload.')));
+    view.replaceChildren(h('div', { class: 'page' }, h('p', {}, t('The course could not load. Check your connection, then reload.'))));
     return;
   }
   if (ticket !== drawCount) return; // a newer navigation won
@@ -156,7 +195,7 @@ window.addEventListener('storage', (event) => {
 document.documentElement.classList.toggle('no-vt', !document.startViewTransition);
 applyTheme();
 draw(false);
-if (boot.recovered) toast('Saved data could not be read, so LANCAR started fresh. A copy was kept on this device.');
+if (boot.recovered) toast(t('Saved data could not be read, so LANCAR started fresh. A copy was kept on this device.'));
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
