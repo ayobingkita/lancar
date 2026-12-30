@@ -1,16 +1,18 @@
 // One sitting: warm up, learn, practise, real life, homework, then wrap up.
-import { h, icon, button, extLink, segmented, headline, toast, stamp, newId, formatDate, rich } from '../ui.js';
-import { t, plain, sessionsDone, unlockedCount, unlockedWords } from '../i18n.js';
+import { h, icon, button, extLink, segmented, toast, stamp, newId, formatDate, rich } from '../ui.js';
+import { t, msg, plain, sessionsDone, unlockedCount, unlockedWords } from '../i18n.js';
 import { doodle } from '../art.js';
 import { PHASES, TOTAL_SESSIONS, splitMinutes, checkedMinutes, suggestAdvance, nextPlannedDay } from '../schedule.js';
 import { getSession, LEVEL_NAMES, FOCUS } from '../course.js';
 import { recordAnswer, dueReviews } from '../quiz.js';
 import { createRecorder, listenButtons, speak } from '../speech.js';
 import { assign, hwKey } from '../homework.js';
-import { questionCard, sayLine, help, homeworkForm, backButton } from './parts.js';
+import { questionCard, sayLine, help, homeworkForm } from './parts.js';
+import { STEPS, firstOpenStep, stepBy } from '../steps.js';
 import { PHASE_NAMES } from './today.js';
 
-const TINT = { warm: 'butter', learn: 'blush', practise: 'mint', real: 'apricot', homework: 'butter' };
+// The step last shown, so a redraw (language change) stays where you were.
+const shownStep = new Map();
 const quizQuestion = ([ask, right, wrong1, wrong2, why]) => ({ ask, options: [right, wrong1, wrong2], why });
 
 function phaseTimer(minutes, timers) {
@@ -52,6 +54,7 @@ function player({ id, title }) {
   const facade = h('button', { type: 'button', class: 'facade', 'aria-label': t('Play here: {title}', { title }) },
     h('img', { src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, alt: '', width: '320', height: '180', loading: 'lazy', decoding: 'async', onerror: (e) => e.target.remove() }),
     h('span', { class: 'play-dot' }, icon('play')));
+  frame.reset = () => frame.replaceChildren(facade);
   facade.addEventListener('click', () => {
     frame.replaceChildren(h('iframe', {
       src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,
@@ -103,12 +106,13 @@ export function sessionView(ctx) {
   ];
 
   const videoUrl = `https://www.youtube.com/watch?v=${session.video.id}`;
+  const video = player(session.video);
   const learn = [
-    player(session.video),
+    video,
     h('p', { class: 'video-title', lang: 'en' }, session.video.title),
     h('p', { class: 'muted' }, `${session.video.channel} · `, t('{n} min', { n: session.video.minutes })),
     h('div', { class: 'actions' }, extLink(videoUrl, { class: 'btn btn-line small' }, h('span', {}, t('Open in YouTube')), icon('external'))),
-    h('p', {}, h('strong', {}, t('Listen for:')), ' ', h('span', { lang: 'en' }, session.listen)),
+    h('p', {}, h('strong', {}, t('While you watch:')), ' ', h('span', { lang: 'en' }, session.listen)),
     h('h3', {}, t('Key points')),
     h('ul', { class: 'points', lang: 'en' }, session.points.map((p) => h('li', {}, p))),
     help(state, session.id[0]),
@@ -153,47 +157,18 @@ export function sessionView(ctx) {
 
   const bodies = { warm, learn, practise, real, homework };
 
-  const bar = h('div', { class: 'phase-bar', role: 'progressbar', 'aria-label': t('Session progress'), 'aria-valuemin': '0', 'aria-valuemax': String(PHASES.length) }, PHASES.map(() => h('i')));
-  const barText = h('p', { class: 'bar-text' });
-  const finishBtn = h('button', { type: 'submit', class: 'btn btn-go' }, h('span', {}, t('Finish session')), icon('check'));
+  const nameOf = (step) => t(step === 'wrap' ? msg('Wrap up') : PHASE_NAMES[step]);
+  let step = (!ctx.isNewPage && shownStep.get(key)) || firstOpenStep(checks);
+
   const finishHint = h('p', { class: 'muted' });
-  const advanceHost = h('div', {});
+  const advanceHost = h('div', { class: 'field' });
   let rating = null;
   let advance = null; // null until the learner chooses
 
-  const refresh = () => {
-    const count = PHASES.filter((p) => checks[p]).length;
-    [...bar.children].forEach((seg, i) => seg.classList.toggle('on', checks[PHASES[i]]));
-    bar.setAttribute('aria-valuenow', String(count));
-    bar.setAttribute('aria-valuetext', plain(t('{done} of {total} parts done', { done: count, total: PHASES.length })));
-    barText.replaceChildren(...rich(t('{done} of {total}', { done: count, total: PHASES.length })));
-    finishBtn.disabled = count === 0;
-    finishHint.replaceChildren(...rich(count === 0 ? t('Tick at least one part to log this session.') : t('{n} minutes will be logged.', { n: checkedMinutes(checks, parts) })));
-    const value = advance ?? suggestAdvance(checks, rating);
-    advanceHost.replaceChildren(segmented(t('Next time'), [['yes', n < TOTAL_SESSIONS ? t('Move on') : t('Mark done')], ['no', t('Repeat this one')]], value ? 'yes' : 'no', (v) => {
-      advance = v === 'yes';
-    }, 'advance'));
-  };
-
-  const phase = (name, i) => {
-    const check = h('button', { type: 'button', class: 'check', 'aria-pressed': String(checks[name]), 'data-key': `check-${name}` }, h('span', { class: 'box' }, icon('check')), h('span', {}, name === 'homework' ? t('I’ve read the task') : t('{part} done', { part: t(PHASE_NAMES[name]) })));
-    const section = h('section', { class: `phase ${TINT[name]}${checks[name] ? ' done' : ''}`, id: `part-${name}` },
-      h('header', {}, h('h2', {}, `${i + 1}. ${t(PHASE_NAMES[name])}`), phaseTimer(parts[name], timers)),
-      h('div', { class: 'phase-body' }, bodies[name], check));
-    check.addEventListener('click', () => {
-      checks[name] = !checks[name];
-      check.setAttribute('aria-pressed', String(checks[name]));
-      section.classList.toggle('done', checks[name]);
-      saveDraft();
-      refresh();
-      if (checks[name]) navigator.vibrate?.(15);
-    });
-    return section;
-  };
-
-  const note = h('textarea', { id: 'note', rows: '2', maxlength: '500', placeholder: t('What clicked? What was hard?') });
+  const note = h('textarea', { id: 'note', rows: '3', maxlength: '500', placeholder: t('What clicked? What was hard?') });
   const finish = h('form', {
-    class: 'finish block mint',
+    id: 'wrap-form',
+    class: 'finish',
     onsubmit: (event) => {
       event.preventDefault();
       if (!PHASES.some((p) => checks[p])) return;
@@ -205,6 +180,7 @@ export function sessionView(ctx) {
       state.log.push({ id: newId(), date, level, session: n, minutes: checkedMinutes(checks, parts), rating, counted, note: note.value.trim(), quiz: score });
       state.homework = assign(state.homework, level, n, state.weekdays, date);
       state.draft = null;
+      shownStep.delete(key);
       commit();
       stamp(date);
       const message = counted ? t('Session {n} done. Your homework is waiting.', { n }) : t('Practice logged. Session {n} stays next.', { n });
@@ -213,30 +189,109 @@ export function sessionView(ctx) {
       go('#today');
     },
   },
-    h('h2', {}, t('Wrap up')),
-    h('p', {}, t('How did it feel?')),
-    segmented(t('How did it feel?'), [['easy', t('Easy')], ['right', t('Just right')], ['hard', t('Hard')]], null, (v) => {
-      rating = v;
-      refresh();
-    }, 'rating'),
-    h('p', {}, t('Next time')),
+    h('div', { class: 'field' },
+      h('p', { class: 'field-label' }, t('How did it feel?')),
+      segmented(t('How did it feel?'), [['easy', t('Easy')], ['right', t('Just right')], ['hard', t('Hard')]], null, (v) => {
+        rating = v;
+        refresh();
+      }, 'rating')),
     advanceHost,
-    h('label', { for: 'note' }, t('Note to yourself')),
-    note,
-    finishHint,
-    finishBtn);
+    h('div', { class: 'field' }, h('label', { for: 'note' }, t('Note to yourself')), note),
+    finishHint);
+
+  const panels = STEPS.map((name) => {
+    const heading = h('h2', { tabindex: '-1' }, nameOf(name));
+    const el = h('section', { class: 'step', id: `part-${name}` },
+      h('header', { class: 'step-head' }, heading, name !== 'wrap' && phaseTimer(parts[name], timers)),
+      h('div', { class: 'step-body' }, name === 'wrap' ? finish : bodies[name]));
+    return { name, el, heading };
+  });
+
+  const dots = STEPS.map((name) => h('button', { type: 'button', 'data-key': `step-${name}`, onclick: () => show(name) }, h('i'), h('span', {}, nameOf(name))));
+
+  const prevBtn = button(t('Previous'), { variant: 'quiet', onclick: () => show(stepBy(step, -1)) });
+  const skipBtn = button(t('Skip'), { variant: 'quiet', onclick: () => show(stepBy(step, 1)) });
+  const undoBtn = button(t('Mark as not done'), { variant: 'quiet', onclick: () => mark(false) });
+  const nextBtn = button(t('Continue'), {
+    variant: 'go',
+    iconName: 'arrow',
+    'data-key': 'step-next',
+    onclick: () => {
+      mark(true);
+      navigator.vibrate?.(15);
+      show(stepBy(step, 1));
+    },
+  });
+  const finishBtn = h('button', { type: 'submit', form: 'wrap-form', class: 'btn btn-go' }, h('span', {}, t('Finish session')), icon('check'));
+
+  function mark(done) {
+    if (checks[step] !== done) {
+      checks[step] = done;
+      saveDraft();
+    }
+    refresh();
+  }
+
+  function refresh() {
+    const count = PHASES.filter((p) => checks[p]).length;
+    STEPS.forEach((name, i) => {
+      const done = !!checks[name];
+      dots[i].classList.toggle('done', done);
+      if (name === step) dots[i].setAttribute('aria-current', 'step');
+      else dots[i].removeAttribute('aria-current');
+      dots[i].setAttribute('aria-label', plain(`${nameOf(name)}${done ? `, ${t('done')}` : ''}`));
+    });
+    const wrap = step === 'wrap';
+    prevBtn.hidden = step === STEPS[0];
+    skipBtn.hidden = wrap || checks[step];
+    undoBtn.hidden = wrap || !checks[step];
+    nextBtn.hidden = wrap;
+    finishBtn.hidden = !wrap;
+    finishBtn.disabled = count === 0;
+    finishHint.replaceChildren(...rich(count === 0 ? t('Tick at least one part to log this session.') : t('{n} minutes will be logged.', { n: checkedMinutes(checks, parts) })));
+    advanceHost.hidden = count === 0;
+    const value = advance ?? suggestAdvance(checks, rating);
+    advanceHost.replaceChildren(h('p', { class: 'field-label' }, t('Next time')),
+      segmented(t('Next time'), [['yes', n < TOTAL_SESSIONS ? t('Move on') : t('Mark done')], ['no', t('Repeat this one')]], value ? 'yes' : 'no', (v) => {
+        advance = v === 'yes';
+      }, 'advance'));
+  }
+
+  const goal = h('p', { class: 'goal', lang: 'en' }, session.goal);
+
+  /** Puts one step on screen and quiets whatever the last one was playing. */
+  function display(name) {
+    step = name;
+    shownStep.set(key, name);
+    for (const panel of panels) panel.el.hidden = panel.name !== name;
+    goal.hidden = name !== STEPS[0];
+    refresh();
+  }
+
+  function show(name) {
+    if (name === step) return;
+    timers.forEach((stop) => stop());
+    recorder.stop();
+    window.speechSynthesis?.cancel();
+    video.reset();
+    for (const audio of el.querySelectorAll('audio')) audio.pause();
+    display(name);
+    window.scrollTo(0, 0);
+    panels[STEPS.indexOf(name)].heading.focus({ preventScroll: true });
+  }
 
   const el = h('div', { class: 'page session' },
-    h('header', { class: 'session-head' }, backButton('#today'), bar, barText),
-    h('div', { class: 'block blush hero' },
-      doodle(session.checkpoint ? 'flag' : 'cup', 'corner'),
-      headline('h1', session.t, { lang: 'en' }),
-      h('p', { class: 'meta' }, t('{level} · Session {n} of {total} · {focus}', { level: t(LEVEL_NAMES[level]), n, total: TOTAL_SESSIONS, focus: t(FOCUS[session.f]) }), session.checkpoint && ` · ${plain(t('Checkpoint'))}`),
-      h('p', { lang: 'en' }, session.goal)),
-    h('div', { class: 'phases' }, PHASES.map(phase)),
-    finish);
+    h('header', { class: 'session-head' },
+      h('a', { class: 'icon-btn', href: '#today', 'aria-label': t('Close session') }, icon('cross')),
+      h('nav', { class: 'stepper', 'aria-label': t('Session steps') }, dots)),
+    h('div', { class: 'session-title' },
+      h('h1', { lang: 'en' }, session.t),
+      h('p', { class: 'muted' }, t('{level} · Session {n} of {total} · {focus}', { level: t(LEVEL_NAMES[level]), n, total: TOTAL_SESSIONS, focus: t(FOCUS[session.f]) }), session.checkpoint && ` · ${plain(t('Checkpoint'))}`),
+      goal),
+    panels.map((p) => p.el),
+    h('div', { class: 'session-bar' }, prevBtn, h('span', { class: 'spacer' }), skipBtn, undoBtn, nextBtn, finishBtn));
 
-  refresh();
+  display(step);
 
   return {
     el,

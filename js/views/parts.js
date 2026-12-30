@@ -1,6 +1,7 @@
 // Pieces shared by several screens.
-import { h, icon, button, linkButton, segmented, formatDate, toast, plural, rich } from '../ui.js';
+import { h, icon, button, segmented, formatDate, toast, plural, rich } from '../ui.js';
 import { t, msg } from '../i18n.js';
+import { doodle } from '../art.js';
 import { listenButtons } from '../speech.js';
 import { shuffledOrder } from '../quiz.js';
 import { status, blankItem } from '../homework.js';
@@ -147,4 +148,7 @@ export function homeworkForm({ state, commit }, key, session, { onDoneChange } =
         })));
 }
 
-export const backButton = (href = '#today') => linkButton(t('Back'), href, { variant: 'line', iconName: 'back' });
+/** The title block of a page: heading and a line of text, with a small sketch beside them. */
+export const pageHead = (title, lead, sketch) => h('header', { class: 'page-head' },
+  h('div', {}, typeof title === 'string' ? h('h1', {}, title) : title, lead && h('p', {}, lead)),
+  sketch && doodle(sketch));

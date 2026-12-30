@@ -1,7 +1,7 @@
 // Free sources to practise with, and the learner's own links.
-import { h, icon, extLink, headline, confirmButton, toast, newId } from '../ui.js';
+import { h, icon, extLink, confirmButton, toast, newId } from '../ui.js';
 import { t } from '../i18n.js';
-import { doodle } from '../art.js';
+import { pageHead } from './parts.js';
 import { safeUrl } from '../store.js';
 import { SOURCES } from '../data/library.js';
 
@@ -40,14 +40,15 @@ export function libraryView({ state, commit, render }) {
         }, { variant: 'line small', 'aria-label': t('Remove {title}', { title: link.title }) }))))
     : h('p', { class: 'muted' }, t('Save videos, podcasts or articles you want to come back to.'));
 
+  const skills = [...new Set(SOURCES.map(([, , skill]) => skill))];
+  const sources = skills.map((skill) => h('div', { class: 'group' },
+    h('h3', {}, t(skill)),
+    h('ul', { class: 'menu' }, SOURCES.filter((source) => source[2] === skill).map(([name, href, , what]) =>
+      h('li', {}, extLink(href, {}, h('span', { class: 'row-title' }, name), h('span', { class: 'row-note' }, t(what)), icon('external')))))));
+
   const el = h('div', { class: 'page library' },
-    h('header', { class: 'block apricot hero' },
-      doodle('cup', 'corner'),
-      headline('h1', t('Library')),
-      h('p', {}, t('Free places to practise between sessions.'))),
-    h('section', {}, h('h2', {}, t('Good sources')),
-      h('ul', { class: 'menu' }, SOURCES.map(([name, href, skill, what]) =>
-        h('li', {}, extLink(href, {}, h('span', { class: 'row-title' }, name), h('span', { class: 'row-meta' }, t(skill)), h('span', { class: 'row-note' }, t(what)), icon('external')))))),
+    pageHead(t('Library'), t('Free places to practise between sessions.'), 'cup'),
+    h('section', {}, h('h2', {}, t('Good sources')), sources),
     h('section', {}, h('h2', {}, t('My links')), mine, form));
 
   return { el, title: t('Library') };

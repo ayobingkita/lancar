@@ -1,11 +1,9 @@
 // The whole course as a ruled menu: six units of four sessions.
-import { h, icon, headline } from '../ui.js';
+import { h, icon } from '../ui.js';
 import { t, msg } from '../i18n.js';
-import { doodle } from '../art.js';
+import { pageHead } from './parts.js';
 import { completed, nextSession, TOTAL_SESSIONS } from '../schedule.js';
 import { getCourse, LEVEL_NAMES, FOCUS } from '../course.js';
-
-const TINTS = ['apricot', 'blush', 'butter', 'mint'];
 
 export function courseView({ state }) {
   const { level, log } = state;
@@ -24,14 +22,15 @@ export function courseView({ state }) {
   };
 
   const el = h('div', { class: 'page course' },
-    h('header', { class: 'block mint hero' },
-      doodle('book', 'corner'),
-      headline('h1', t('{level} course', { level: t(LEVEL_NAMES[level]) })),
-      h('p', {}, t('{done} of {total} sessions done. Go in order, or open any session.', { done: done.size, total: TOTAL_SESSIONS }))),
-    units.map((name, u) =>
-      h('section', { class: `unit tint-${TINTS[u % TINTS.length]}` },
-        h('h2', { lang: 'en' }, name),
-        h('ol', { class: 'menu', start: u * 4 + 1 }, sessions.slice(u * 4, u * 4 + 4).map(row)))));
+    pageHead(t('{level} course', { level: t(LEVEL_NAMES[level]) }), t('{done} of {total} sessions done. Go in order, or open any session.', { done: done.size, total: TOTAL_SESSIONS }), 'book'),
+    h('div', { class: 'units' }, units.map((name, u) => {
+      const four = sessions.slice(u * 4, u * 4 + 4);
+      return h('details', { class: 'unit', open: four.some((s) => s.n === next) },
+        h('summary', {},
+          h('h2', { lang: 'en' }, name),
+          h('span', { class: 'muted' }, t('{done} of {total}', { done: four.filter((s) => done.has(s.n)).length, total: four.length }))),
+        h('ol', { class: 'menu', start: u * 4 + 1 }, four.map(row)));
+    })));
 
   return { el, title: t('Course') };
 }

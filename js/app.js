@@ -12,6 +12,7 @@ import { sessionView } from './views/session.js';
 import { homeworkView } from './views/homework.js';
 import { libraryView } from './views/library.js';
 import { progressView } from './views/progress.js';
+import { settingsView } from './views/settings.js';
 
 // Touching localStorage itself throws when storage is blocked.
 const storage = (() => {
@@ -43,7 +44,7 @@ function applyTheme() {
 }
 
 const NAV = [['today', msg('Today')], ['course', msg('Course')], ['homework', msg('Homework')], ['library', msg('Library')], ['progress', msg('Progress')]];
-const VIEWS = { welcome: welcomeView, test: welcomeView, today: todayView, course: courseView, session: sessionView, homework: homeworkView, library: libraryView, progress: progressView };
+const VIEWS = { welcome: welcomeView, test: welcomeView, today: todayView, course: courseView, session: sessionView, homework: homeworkView, library: libraryView, progress: progressView, settings: settingsView };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let cleanup = null;
@@ -62,6 +63,9 @@ function paintFrame() {
   document.documentElement.lang = state.lang === 'en' ? 'en' : 'id';
   nav.setAttribute('aria-label', plain(t('Main')));
   nav.replaceChildren(...NAV.map(([route, label]) => h('a', { class: 'tab', href: `#${route}`, 'data-route': route }, icon(route), h('span', {}, t(label)))));
+  const gear = document.getElementById('settings-link');
+  gear.setAttribute('aria-label', plain(t('Settings')));
+  gear.replaceChildren(icon('gear'));
   document.querySelector('.skip').textContent = plain(t('Skip to content'));
   document.getElementById('lang').replaceChildren(segmented(t('Language'), [['en', 'EN'], ['id', 'ID'], ['mix', 'Campur']], state.lang, (value) => {
     state.lang = value;
@@ -118,6 +122,7 @@ function paint(route, isNewPage) {
     today,
     now: dateKey,
     route,
+    isNewPage,
     commit,
     go,
     render: () => draw(false),
@@ -132,6 +137,7 @@ function paint(route, isNewPage) {
   document.documentElement.dataset.route = route.name;
   document.title = `${plain(page.title)} · LANCAR`;
   document.getElementById('week-label').textContent = plain(t('Week of {date}', { date: formatDate(weekStart(today), 'date') }));
+  document.getElementById('settings-link').toggleAttribute('data-current', route.name === 'settings');
   for (const tab of nav.querySelectorAll('.tab')) {
     if (tab.dataset.route === route.name) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');

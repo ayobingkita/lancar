@@ -1,5 +1,5 @@
 // Read-aloud and record-and-compare. Recordings stay in memory: never saved, never sent.
-import { h, button, toast, rich } from './ui.js';
+import { h, icon, button, toast, rich } from './ui.js';
 import { t, plain } from './i18n.js';
 
 export const canSpeak = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -26,7 +26,7 @@ export function speak(text, rate = 0.95) {
 }
 
 export const listenButtons = (text) => h('span', { class: 'listen' },
-  button(t('Listen'), { variant: 'line small', iconName: 'sound', onclick: () => speak(text) }),
+  h('button', { type: 'button', class: 'btn btn-line small square', 'aria-label': t('Listen'), onclick: () => speak(text) }, icon('sound')),
   button(t('Slow'), { variant: 'line small', onclick: () => speak(text, 0.65) }));
 
 /**
@@ -95,6 +95,7 @@ export function createRecorder() {
 
   return {
     control,
+    stop: () => active?.stop(),
     stopAll() {
       closed = true;
       active?.stop();
