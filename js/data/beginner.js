@@ -91,7 +91,7 @@ export default [
     goal: 'Describe a normal day with the present simple.',
     listen: 'Catch the verbs for morning, afternoon and night.',
     points: ['Present simple is for habits: I wake up at six.', 'Say “have breakfast”, “take a shower”, “go to bed”.', 'Order your day with first, then, after that, finally.'],
-    slip: 'Indonesian “mandi” is “take a shower” or “have a bath”, not just “bath” as a verb.',
+    slip: 'For “mandi”, say “take a shower” or “have a bath”. Don’t say “I bath”.',
     id: ['Present simple untuk kebiasaan sehari-hari.', '“Mandi” = “take a shower”. “Sarapan” = “have breakfast”.', 'Tulis rutinitasmu dalam 6 kalimat.'],
     q: [
       ['I ___ breakfast at seven.', 'have', 'am', 'do', 'We “have” meals.'],
@@ -154,7 +154,7 @@ export default [
     goal: 'Ask for the time and say your day’s schedule.',
     listen: 'Listen for “past”, “to”, “quarter” and “half”.',
     points: ['7:15 = quarter past seven. 7:45 = quarter to eight.', '7:30 = half past seven, or simply seven thirty.', 'Use at for times, on for days, in for months.'],
-    slip: '“Setengah delapan” is 7:30, which is “half past seven”, not “half eight” here.',
+    slip: '“Setengah delapan” is 7:30, so say “half past seven”. Don’t say “half eight”: British speakers use it for 8:30.',
     id: ['Cara bertanya dan menyebut jam.', '“Setengah delapan” = 7.30 = “half past seven”.', 'Tulis jadwalmu satu hari dengan lima jam berbeda.'],
     q: [
       ['8:45 is:', 'quarter to nine', 'quarter past nine', 'quarter to eight', '15 minutes before nine.'],
@@ -165,7 +165,7 @@ export default [
     role: { with: 'a stranger at a station', scene: 'Checking a train time.', turns: [
       ['Excuse me, what time is it?', 'Say 9:45.', 'It’s quarter to ten.'],
       ['Oh! When does the next train leave?', 'Say 10:15.', 'At quarter past ten.'],
-      ['Thanks. Which day is the last train at midnight?', 'Say Saturday.', 'On Saturday.'],
+      ['Thanks. And which day is there a midnight train?', 'Say Saturday.', 'On Saturday.'],
     ] },
     mission: 'Every time you check your phone today, say the time in English.',
     hw: { task: 'Write today’s schedule with five different times.', check: ['past / to / half used', 'at, on used correctly', 'I read it aloud'], model: 'At half past five I get up. At quarter to seven I leave home. Class starts at eight. I have lunch at quarter past twelve. I go to bed at ten.' },
@@ -321,7 +321,7 @@ export default [
     t: 'Weekend plans', f: 'speaking',
     goal: 'Talk about plans with “going to”.',
     listen: 'Hear “going to” become “gonna” in fast speech.',
-    points: ['am/is/are + going to + verb.', 'Use it for plans already in your head.', 'Ask: What are you going to do?'],
+    points: ['am/is/are + going to + verb.', 'Use it for plans you have already made.', 'Ask: What are you going to do?'],
     slip: 'Do not drop “am”: “I going to sleep” should be “I’m going to sleep”.',
     id: ['“Going to” untuk rencana.', 'Jangan hilangkan am/is/are sebelum “going to”.', 'Tulis rencanamu untuk minggu depan.'],
     q: [
@@ -343,7 +343,7 @@ export default [
     goal: 'Describe how someone looks and what they are like.',
     listen: 'Separate appearance words from personality words.',
     points: ['Use “be” for height and age, “have” for hair and eyes.', '“What does he look like?” = appearance.', '“What is he like?” = personality.'],
-    slip: '“He has tall” is wrong: “He is tall. He has black hair.”',
+    slip: 'Say “He is tall” and “He has black hair”, never “He has tall”.',
     id: ['Menggambarkan penampilan dan sifat.', 'Tinggi memakai “is”, rambut memakai “has”.', 'Gambarkan dua orang yang kamu kenal.'],
     q: [
       ['She ___ long hair.', 'has', 'is', 'have', 'Hair → “has”.'],
@@ -482,7 +482,7 @@ export default [
       ['Sorry, he’s out. Can I take a message?', 'Leave a message.', 'Yes, please ask him to call me back.'],
       ['What’s your number?', 'Give it.', 'It’s oh-eight-one-three, seven-seven-two-two.'],
     ] },
-    mission: 'Change your voicemail script: write and record one in English.',
+    mission: 'Write a voicemail greeting in English and record it.',
     hw: { task: 'Write a phone call where you leave a message.', check: ['“This is…”', '“Can I speak to…?”', 'Message with a number or time'], model: 'A: Hello, this is Wira. Can I speak to Maya?\nB: She isn’t here. Can I take a message?\nA: Yes. Please tell her the meeting is at three.\nB: Sure, I’ll tell her.' },
   },
   {

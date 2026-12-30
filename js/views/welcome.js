@@ -123,7 +123,7 @@ export function welcomeView(ctx) {
         h('p', {}, 'This is a quick placement to choose your course, not an official CEFR, IELTS or TOEFL score.')),
       h('section', {}, h('h2', {}, 'Skills'),
         h('ul', { class: 'bars' }, scored.map((s) => bar(SKILL_NAMES[s], skills[s][0], skills[s][1]))),
-        weakest && h('p', {}, `Watch your ${SKILL_NAMES[weakest].toLowerCase()} first. In your sessions, quiz questions you miss come back until you get them right.`)),
+        weakest && h('p', {}, `Work on ${SKILL_NAMES[weakest].toLowerCase()} first. Quiz questions you miss in a session come back until you get them right.`)),
       h('section', {}, h('h2', {}, 'Course to follow'),
         segmented('Course', LEVELS.map((l) => [l, LEVEL_NAMES[l]]), chosen, (v) => { chosen = v; }, 'course-level')),
       h('div', { class: 'actions' },

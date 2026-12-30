@@ -74,7 +74,7 @@ export function progressView(ctx) {
     ['Week streak', `${run}`],
     ['Minutes studied', `${minutes}`],
     ['Quick check answers', answered ? `${quizzes.reduce((a, e) => a + e.quiz.right, 0)} of ${answered} right` : 'Not yet'],
-    ['Questions coming back', `${state.review.length}`],
+    ['Questions to review', `${state.review.length}`],
     ['Homework done', `${homeworkDone}`],
     ...LEVELS.filter((l) => l === state.level || completed(log, l).size).map((l) => [`${LEVEL_NAMES[l]} sessions`, `${completed(log, l).size} of ${TOTAL_SESSIONS}`]),
   ];
@@ -84,7 +84,7 @@ export function progressView(ctx) {
     ? h('ul', { class: 'log' }, recent.map((e) => h('li', {},
         h('div', {},
           h('span', { class: 'row-title' }, getSession(e.level, e.session).t),
-          h('span', { class: 'muted' }, [formatDate(e.date, 'full'), LEVEL_NAMES[e.level], `${e.minutes} min`, e.rating && `felt ${e.rating === 'right' ? 'just right' : e.rating}`, e.quiz && `quiz ${e.quiz.right}/${e.quiz.total}`, !e.counted && 'repeat queued'].filter(Boolean).join(' · ')),
+          h('span', { class: 'muted' }, [formatDate(e.date, 'full'), LEVEL_NAMES[e.level], `${e.minutes} min`, e.rating && `felt ${e.rating === 'right' ? 'just right' : e.rating}`, e.quiz && `quiz ${e.quiz.right}/${e.quiz.total}`, !e.counted && 'will repeat'].filter(Boolean).join(' · ')),
           e.note && h('q', {}, e.note)),
         confirmButton('Remove', 'Tap to remove', () => {
           state.log = state.log.filter((x) => x.id !== e.id);

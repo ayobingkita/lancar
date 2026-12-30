@@ -1,7 +1,7 @@
 {
   "name": "LANCAR: English course and tracker",
   "short_name": "LANCAR",
-  "description": "Pick your learning days, follow the course, keep your week.",
+  "description": "Pick your learning days, follow the course and track your week.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

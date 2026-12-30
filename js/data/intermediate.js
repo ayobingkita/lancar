@@ -168,7 +168,7 @@ export default [
       ['About an hour. Oh, they’re starting.', 'Exit warmly.', 'Let’s continue at lunch. I know some shortcuts.'],
     ] },
     mission: 'Have one real conversation where you ask two follow-ups.',
-    hw: { task: 'Write a 10-line conversation with no question that can be answered only yes or no twice in a row.', check: ['Three follow-ups', 'Something shared about me', 'A kind exit'], model: 'A: What brought you to this class?\nB: My boss wants me to present in English.\nA: That sounds scary. What kind of presentations?\nB: Monthly sales.\nA: I do those too. Which part worries you?' },
+    hw: { task: 'Write a 10-line conversation. Don’t ask two yes/no questions in a row.', check: ['Three follow-ups', 'Something shared about me', 'A kind exit'], model: 'A: What brought you to this class?\nB: My boss wants me to present in English.\nA: That sounds scary. What kind of presentations?\nB: Monthly sales.\nA: I do those too. Which part worries you?' },
   },
   {
     t: 'Tell me about yourself', f: 'speaking',

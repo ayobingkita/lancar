@@ -13,7 +13,7 @@ function goalSentence(week, state, today, doneToday) {
   if (week.met) return 'Weekly goal met. Anything more is a bonus.';
   const need = week.goal - week.practiced;
   const open = week.days.filter((d) => d.key >= today && !d.done).length;
-  if (need > open) return 'This week’s goal is out of reach now. Studying still moves your course forward.';
+  if (need > open) return 'This week’s goal is out of reach now. You can still move ahead in your course.';
   const next = nextPlannedDay(state.weekdays, today, doneToday);
   const when = next === today ? 'today' : next ? formatDate(next, 'long') : '';
   return `${plural(need, 'more day')} to hit your goal.${when ? ` Next planned: ${when}.` : ''}`;

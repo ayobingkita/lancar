@@ -6,7 +6,7 @@ export default [
     t: 'Articles: the last 10%', f: 'grammar',
     goal: 'Use a, an, the and no article with confidence in abstract and general statements.',
     listen: 'For each noun, ask: can the listener identify which one?',
-    points: ['General plurals and uncountables take no article: Life is short.', '“The” when both of you know which one.', 'Institutions shift meaning: in hospital (patient) vs in the hospital (building, especially US usage for both).'],
+    points: ['General plurals and uncountables take no article: Life is short.', '“The” when both of you know which one.', 'British “in hospital” means you are a patient; “in the hospital” means inside the building. Americans say “in the hospital” for both.'],
     slip: 'Indonesian has no articles, so they vanish under pressure. Proofread for singular countable nouns standing alone.',
     id: ['Menguasai a, an, the, dan tanpa artikel.', 'Kata benda tunggal yang bisa dihitung hampir selalu butuh a, an, atau the.', 'Koreksi artikel pada tulisanmu sendiri.'],
     q: [
@@ -300,7 +300,7 @@ export default [
     t: 'Stress and intonation', f: 'speaking',
     goal: 'Change meaning with stress and tune.',
     listen: 'Which word is loudest, and what does that imply?',
-    points: ['I didn’t say SHE did it (someone else did).', 'Falling tone: statements. Rising: checks and yes/no questions.', 'Fall-rise signals reservation.'],
+    points: ['“I didn’t say SHE did it” means someone else did.', 'Falling tone: statements. Rising: checks and yes/no questions.', 'Fall-rise signals reservation.'],
     slip: 'Even stress on every syllable sounds flat or annoyed. Lift the key word.',
     id: ['Tekanan dan nada mengubah makna.', 'Jangan datar; tonjolkan kata kunci.', 'Ucapkan satu kalimat dengan lima tekanan berbeda.'],
     q: [
