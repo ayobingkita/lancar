@@ -4,7 +4,7 @@ Your course is a train line. Sessions are stops, units are zones, checkpoints ar
 
 ## Colour
 
-Each level is its own line: Beginner blue, Intermediate red, Advanced green. `--band` is a solid fill with white text (header, page sign, main button). `--mark` draws lines and stops on the page and is lighter in the evening theme. Everything else is white, near-black and grey. The red is a muted brick, not a signal red. Inside a session the header is neutral, and line colour appears only on the progress stops and the main button.
+Each level is its own line: Beginner blue, Intermediate red, Advanced green. `--band` is a solid fill with white text (header, page sign, main button). `--mark` draws lines and stops on the page and is lighter in the evening theme. On desktop the header becomes a full-height sidebar on the left edge, filled with `--band`. Everything else is white, near-black and grey. The red is a muted brick, not a signal red. Inside a session the header is neutral, and line colour appears only on the progress stops and the main button.
 
 ## Type
 

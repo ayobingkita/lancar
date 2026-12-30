@@ -83,7 +83,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 
 body {
   margin: 0;
@@ -503,24 +503,39 @@ label, legend, .field-label { font-weight: 600; }
 .settings section > h2 + p { margin-top: var(--s2); }
 .erase { padding-top: var(--s5); border-top: 1px solid var(--line); }
 
-/* Desktop: the tabs become a sidebar */
+/* Desktop: the header and tabs become one sidebar, pinned to the left edge */
 @media (min-width: 960px) {
+  :root { --side: 220px; }
   body { padding-bottom: var(--s6); }
-  .top { padding-inline: max(var(--s5), calc(50% - 542px)); }
+  main { max-width: calc(var(--content) + 2 * var(--s5)); padding-inline: var(--s5); }
+  .top { padding-inline: max(var(--s5), calc(50% - 440px)); } /* welcome, test and session keep the top header */
   .nav {
-    inset: 96px auto auto max(var(--s5), calc(50% - 542px)); /* sidebar, gap and content are centred as one group: 180 + 24 + 880 */
+    inset: 80px auto auto 0;
     grid-template-columns: 1fr;
-    width: 180px;
-    padding: 0;
+    width: var(--side);
+    max-height: calc(100dvh - 232px); /* short windows: the tabs scroll instead of covering the controls below */
+    overflow-y: auto;
+    padding: var(--s1) var(--s3);
     border: 0;
     background: transparent;
   }
-  .tab { flex-direction: row; justify-content: flex-start; gap: var(--s3); min-height: 48px; padding: 0 var(--s3); font-size: var(--t-m); }
-  .tab:hover { background: var(--ink); color: var(--page); }
-  main { max-width: calc(var(--content) + 252px); padding: var(--s5) var(--s5) var(--s5) 228px; }
-  /* No sidebar on these screens, so the column alone is centred. */
-  :root[data-route='welcome'] main, :root[data-route='test'] main, :root[data-route='session'] main { max-width: calc(var(--content) + 48px); padding-inline: var(--s5); }
-  :root[data-route='welcome'] .top, :root[data-route='test'] .top, :root[data-route='session'] .top { padding-inline: max(var(--s5), calc(50% - 440px)); }
+  .tab { flex-direction: row; justify-content: flex-start; gap: var(--s3); min-height: 48px; padding: 0 var(--s3); color: #fff; font-size: var(--t-m); }
+  .tab:hover, .tab[aria-current='page'] { background: #fff; color: var(--band); }
+  .nav :focus-visible { outline-color: #fff; outline-offset: -3px; }
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) body { padding-left: var(--side); }
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .top {
+    position: fixed;
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    width: var(--side);
+    padding: var(--s4) var(--s3);
+    overflow-y: auto;
+  }
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .brand { margin: 0; padding: 0 var(--s3); }
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .week-label { margin-top: auto; padding: 0 var(--s3); }
+  :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) #toast { left: calc(var(--side) + var(--s4)); }
   #toast { bottom: var(--s5); }
 }
 
