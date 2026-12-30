@@ -42,10 +42,9 @@ test('hostile values are dropped or clamped', () => {
   assert.equal(state.minutes, 30);
   assert.equal(state.theme, 'dark');
   assert.equal(st.defaultState(TODAY).theme, 'dark');
-  assert.equal(state.lang, 'en');
-  assert.equal(st.sanitize({ lang: 'mix' }, TODAY).lang, 'mix');
-  assert.equal(st.sanitize({ lang: 'xx' }, TODAY).lang, 'en');
-  assert.equal(state.help, false);
+  // Fields from the old language switch are dropped, so old saves and backups still load.
+  assert.equal('lang' in st.sanitize({ lang: 'mix' }, TODAY), false);
+  assert.equal('help' in state, false);
   assert.equal(state.log.length, 1);
   assert.equal(state.log[0].minutes, 0);
   assert.equal(state.log[0].note.length, 500);
@@ -59,7 +58,7 @@ test('hostile values are dropped or clamped', () => {
 
 test('save then load gives the same state', () => {
   const storage = memory();
-  const state = { ...st.defaultState(TODAY), setup: true, level: 'advanced', help: true, theme: 'dark', hardest: 'speaking', placement: { date: TODAY, level: 'advanced', set: 1, skills: { grammar: [3, 4], vocabulary: [2, 2], reading: [1, 2], listening: [0, 2] } } };
+  const state = { ...st.defaultState(TODAY), setup: true, level: 'advanced', theme: 'dark', hardest: 'speaking', placement: { date: TODAY, level: 'advanced', set: 1, skills: { grammar: [3, 4], vocabulary: [2, 2], reading: [1, 2], listening: [0, 2] } } };
   assert.equal(st.save(storage, state), true);
   assert.deepEqual(st.load(storage, TODAY).state, state);
 });

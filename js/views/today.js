@@ -39,12 +39,12 @@ export function todayView({ state, today }) {
   const hero = h('article', { class: 'card next' },
     h('div', { class: 'next-head' },
       session && h('span', { class: 'roundel', 'aria-hidden': 'true' }, String(n)),
-      h('h2', session ? { lang: 'en' } : {}, session ? session.t : t('Course complete'))),
+      h('h2', {}, session ? session.t : t('Course complete'))),
     session
       ? [
           h('p', { class: 'meta' }, t('Session {n} of {total} · {focus} · {minutes} min', { n, total: TOTAL_SESSIONS, focus: t(FOCUS[session.f]), minutes: state.minutes })),
-          h('p', { class: 'study', lang: 'en' }, session.goal),
-          h('p', { class: 'zone-name', lang: 'en' }, course.units[zone]),
+          h('p', { class: 'study' }, session.goal),
+          h('p', { class: 'zone-name' }, course.units[zone]),
           h('ol', { class: 'route', 'aria-hidden': 'true' }, course.sessions.slice(zone * 4, zone * 4 + 4).map((s) =>
             h('li', { class: s.n === n ? 'here' : done.has(s.n) ? 'done' : '' }, h('i'), h('span', {}, String(s.n))))),
           doneToday && h('p', { class: 'status' }, icon('check'), h('span', {}, t('Studied today. Keep going if you like.'))),
@@ -72,14 +72,14 @@ export function todayView({ state, today }) {
     h('ul', { class: 'mini' }, open.slice(0, 3).map((item) => {
       const [itemLevel, itemN] = item.key.split(':');
       return h('li', { class: status(item, today) },
-        h('a', { href: '#homework' }, h('span', { lang: 'en' }, getSession(itemLevel, Number(itemN)).t), h('span', { class: 'due' }, dueLabel(item, today))));
+        h('a', { href: '#homework' }, h('span', {}, getSession(itemLevel, Number(itemN)).t), h('span', { class: 'due' }, dueLabel(item, today))));
     })),
     open.length > 3 && h('a', { class: 'more', href: '#homework' }, t('{n} more', { n: open.length - 3 })));
 
   const courseTile = h('a', { class: 'card course-tile', href: '#course' },
     h('h2', {}, t('{level} course', { level: t(LEVEL_NAMES[level]) })),
     h('div', { class: 'unit-grid', 'aria-hidden': 'true' }, course.units.map((name, u) =>
-      h('div', {}, h('span', { lang: 'en' }, name), h('span', { class: 'cells' }, course.sessions.slice(u * 4, u * 4 + 4).map((s) => h('i', { class: done.has(s.n) ? 'on' : s.n === n ? 'next' : '' })))))),
+      h('div', {}, h('span', {}, name), h('span', { class: 'cells' }, course.sessions.slice(u * 4, u * 4 + 4).map((s) => h('i', { class: done.has(s.n) ? 'on' : s.n === n ? 'next' : '' })))))),
     h('p', { class: 'go-line' }, h('span', {}, t('{done} of {total} sessions done', { done: done.size, total: TOTAL_SESSIONS })), icon('arrow')));
 
   const el = h('div', { class: 'page today' },

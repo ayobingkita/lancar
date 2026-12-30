@@ -16,7 +16,7 @@ export function courseView({ state }) {
     return h('li', { class: s.checkpoint ? `${stat} checkpoint` : stat },
       h('a', { href: `#session/${level}/${s.n}`, 'data-key': `s-${s.n}` },
         h('span', { class: 'row-n' }, String(s.n)),
-        h('span', { class: 'row-title', lang: 'en' }, s.t, s.checkpoint && h('span', { class: 'flag' }, t('Checkpoint'))),
+        h('span', { class: 'row-title' }, s.t, s.checkpoint && h('span', { class: 'flag' }, t('Checkpoint'))),
         h('span', { class: 'row-meta' }, `${t(FOCUS[s.f])} · ${stat === 'done' ? t('done') : stat === 'next' ? t('up next') : t('{n} min video', { n: s.video.minutes })}`),
         icon(stat === 'done' ? 'check' : 'arrow')));
   };
@@ -27,7 +27,7 @@ export function courseView({ state }) {
       const four = sessions.slice(u * 4, u * 4 + 4);
       return h('section', { class: 'zone' },
         h('div', { class: 'zone-head' },
-          h('h2', { lang: 'en' }, name),
+          h('h2', {}, name),
           h('span', { class: 'muted' }, t('{done} of {total}', { done: four.filter((s) => done.has(s.n)).length, total: four.length }))),
         h('ol', { class: 'menu', start: u * 4 + 1 }, four.map(row)));
     }));

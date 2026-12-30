@@ -1,7 +1,8 @@
 {
-  "name": "LANCAR: English course and tracker",
+  "name": "LANCAR: kursus bahasa Inggris",
   "short_name": "LANCAR",
-  "description": "Pick your learning days, follow the course and track your week.",
+  "lang": "id",
+  "description": "Pilih hari belajarmu, ikuti kursusnya, dan pantau minggumu.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

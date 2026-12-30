@@ -1,5 +1,5 @@
 // Pieces shared by several screens.
-import { h, icon, button, segmented, formatDate, toast, plural, rich } from '../ui.js';
+import { h, icon, button, segmented, formatDate, toast, plural } from '../ui.js';
 import { t, msg } from '../i18n.js';
 import { listenButtons } from '../speech.js';
 import { shuffledOrder } from '../quiz.js';
@@ -12,7 +12,7 @@ export function dayPicker(selected, onchange) {
   const days = new Set(selected);
   const count = h('p', { class: 'muted', 'aria-live': 'polite' });
   const describe = () => {
-    count.replaceChildren(...rich(days.size ? plural(days.size, msg('{n} day a week'), msg('{n} days a week')) : t('Pick at least one day.')));
+    count.textContent = days.size ? plural(days.size, msg('{n} day a week'), msg('{n} days a week')) : t('Pick at least one day.');
   };
   const chips = DAY_NAMES.map((name, i) =>
     h('button', {
@@ -34,9 +34,6 @@ export function dayPicker(selected, onchange) {
 
 export const onOff = (label, value, onchange, key) =>
   segmented(label, [['on', t('On')], ['off', t('Off')]], value ? 'on' : 'off', (v) => onchange(v === 'on'), key);
-
-/** Indonesian explanation, shown only when the learner switched help on. */
-export const help = (state, text) => state.help && h('p', { class: 'help', lang: 'id' }, text);
 
 export function weekStrip(week, since) {
   return h('ol', { class: 'week', 'aria-label': t('This week') }, week.days.map((d, i) => {
@@ -62,7 +59,7 @@ export function questionCard({ ask, options, why }, { chosen, onAnswer, label })
 
   const buttons = shuffledOrder(options.length).map((index) => {
     const mark = h('span', { class: 'option-mark' });
-    const el = h('button', { type: 'button', class: 'option' }, h('span', { lang: 'en' }, options[index]), mark);
+    const el = h('button', { type: 'button', class: 'option' }, h('span', {}, options[index]), mark);
     el.addEventListener('click', () => {
       if (picked !== undefined) return;
       picked = index;
@@ -80,12 +77,12 @@ export function questionCard({ ask, options, why }, { chosen, onAnswer, label })
       if (state === 'right') mark.replaceChildren(icon('check'), h('span', { class: 'sr-only' }, t('Correct answer')));
       if (state === 'wrong') mark.replaceChildren(icon('cross'), h('span', { class: 'sr-only' }, t('Your answer')));
     }
-    feedback.replaceChildren(h('strong', {}, picked === 0 ? t('Right.') : t('Not quite.')), ' ', h('span', { lang: 'en' }, why));
+    feedback.replaceChildren(h('strong', {}, picked === 0 ? t('Right.') : t('Not quite.')), ' ', why);
   }
 
   const el = h('div', { class: 'question' },
     label && h('p', { class: 'muted' }, label),
-    h('p', { class: 'ask', lang: 'en' }, ask),
+    h('p', { class: 'ask' }, ask),
     h('div', { class: 'options', role: 'group', 'aria-label': t('Answers') }, buttons.map((b) => b.el)),
     feedback);
 
@@ -122,12 +119,11 @@ export function homeworkForm({ state, commit }, key, session, { onDoneChange } =
     const box = h('input', { type: 'checkbox' });
     box.checked = read().checks[i];
     box.addEventListener('change', () => write({ checks: read().checks.map((v, n) => (n === i ? box.checked : v)) }));
-    return h('label', { class: 'tick' }, box, h('span', { lang: 'en' }, label));
+    return h('label', { class: 'tick' }, box, h('span', {}, label));
   });
 
   return h('div', { class: 'hw-form' },
-    h('p', { class: 'task', lang: 'en' }, session.hw.task),
-    help(state, session.id[2]),
+    h('p', { class: 'task' }, session.hw.task),
     h('label', { for: id, class: 'field-label' }, t('Your answer')),
     answer,
     h('fieldset', { class: 'checklist' }, h('legend', {}, t('Check your own work')), checks),

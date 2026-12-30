@@ -16,8 +16,9 @@ for (const level of LEVELS) {
     sessions.forEach((s, i) => {
       const at = `${level} ${i + 1}`;
       for (const key of ['t', 'goal', 'listen', 'slip', 'mission']) assert.ok(words(s[key]), `${at} ${key}`);
+      assert.ok(!('id' in s), `${at} still has the old help field`);
       assert.ok(s.f in FOCUS, `${at} focus`);
-      for (const [key, size] of [['points', 3], ['id', 3], ['say', 3]]) {
+      for (const [key, size] of [['points', 3], ['say', 3]]) {
         assert.equal(s[key].length, size, `${at} ${key}`);
         assert.ok(s[key].every(words), `${at} ${key}`);
       }

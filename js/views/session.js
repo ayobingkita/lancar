@@ -1,16 +1,16 @@
 // One sitting: warm up, learn, practise, real life, homework, then wrap up.
-import { h, icon, button, extLink, segmented, toast, stamp, newId, formatDate, rich } from '../ui.js';
-import { t, msg, plain, sessionsDone, unlockedCount, unlockedWords } from '../i18n.js';
+import { h, icon, button, extLink, segmented, toast, stamp, newId, formatDate } from '../ui.js';
+import { t, msg } from '../i18n.js';
 import { PHASES, TOTAL_SESSIONS, splitMinutes, checkedMinutes, suggestAdvance, nextPlannedDay } from '../schedule.js';
 import { getSession, LEVEL_NAMES, FOCUS } from '../course.js';
 import { recordAnswer, dueReviews } from '../quiz.js';
 import { createRecorder, listenButtons, speak } from '../speech.js';
 import { assign, hwKey } from '../homework.js';
-import { questionCard, sayLine, help, homeworkForm } from './parts.js';
+import { questionCard, sayLine, homeworkForm } from './parts.js';
 import { STEPS, firstOpenStep, stepBy } from '../steps.js';
 import { PHASE_NAMES } from './today.js';
 
-// The step last shown, so a redraw (language change) stays where you were.
+// The step last shown, so a redraw (course change) stays where you were.
 const shownStep = new Map();
 const quizQuestion = ([ask, right, wrong1, wrong2, why]) => ({ ask, options: [right, wrong1, wrong2], why });
 
@@ -21,9 +21,9 @@ function phaseTimer(minutes, timers) {
   const reset = () => {
     clearInterval(id);
     id = null;
-    label.replaceChildren(...rich(t('{n} min', { n: minutes })));
+    label.textContent = t('{n} min', { n: minutes });
     btn.classList.remove('running');
-    btn.setAttribute('aria-label', plain(t('Start {n} minute timer', { n: minutes })));
+    btn.setAttribute('aria-label', t('Start {n} minute timer', { n: minutes }));
   };
   btn.addEventListener('click', () => {
     if (id !== null) return reset();
@@ -39,7 +39,7 @@ function phaseTimer(minutes, timers) {
       }
     };
     btn.classList.add('running');
-    btn.setAttribute('aria-label', plain(t('Stop timer')));
+    btn.setAttribute('aria-label', t('Stop timer'));
     id = setInterval(tick, 500);
     tick();
   });
@@ -108,14 +108,13 @@ export function sessionView(ctx) {
   const video = player(session.video);
   const learn = [
     video,
-    h('p', { class: 'video-title', lang: 'en' }, session.video.title),
+    h('p', { class: 'video-title' }, session.video.title),
     h('p', { class: 'muted' }, `${session.video.channel} · `, t('{n} min', { n: session.video.minutes })),
     h('div', { class: 'actions' }, extLink(videoUrl, { class: 'btn btn-line small' }, h('span', {}, t('Open in YouTube')), icon('external'))),
-    h('p', {}, h('strong', {}, t('While you watch:')), ' ', h('span', { lang: 'en' }, session.listen)),
+    h('p', {}, h('strong', {}, t('While you watch:')), ' ', session.listen),
     h('h3', {}, t('Key points')),
-    h('ul', { class: 'points', lang: 'en' }, session.points.map((p) => h('li', {}, p))),
-    help(state, session.id[0]),
-    h('div', { class: 'slip' }, h('h3', {}, t('Common slip for Indonesian speakers')), h('p', { lang: 'en' }, session.slip), help(state, session.id[1])),
+    h('ul', { class: 'points' }, session.points.map((p) => h('li', {}, p))),
+    h('div', { class: 'slip' }, h('h3', {}, t('Common slip for Indonesian speakers')), h('p', {}, session.slip)),
   ];
 
   const quiz = session.q.map((row, q) =>
@@ -136,16 +135,16 @@ export function sessionView(ctx) {
   ];
 
   const real = [
-    h('p', {}, h('strong', {}, t('With {who}.', { who: session.role.with })), ' ', h('span', { lang: 'en' }, session.role.scene)),
+    h('p', {}, h('strong', {}, t('With {who}.', { who: session.role.with })), ' ', session.role.scene),
     h('ol', { class: 'turns' }, session.role.turns.map(([line, task, sample]) =>
       h('li', {},
         h('div', { class: 'them' }, h('p', { lang: 'en' }, line), h('div', { class: 'actions' }, listenButtons(line))),
         h('div', { class: 'you' },
-          h('p', {}, h('strong', {}, t('Your turn:')), ' ', h('span', { lang: 'en' }, task)),
+          h('p', {}, h('strong', {}, t('Your turn:')), ' ', task),
           h('div', { class: 'actions' }, recorder.control(t('Answer aloud'))),
           h('details', {}, h('summary', {}, t('Show a sample reply')), h('p', { class: 'model', lang: 'en' }, sample), button(t('Listen'), { variant: 'line small', iconName: 'sound', onclick: () => speak(sample) })))))),
     h('h3', {}, t('Mission outside the app')),
-    h('p', { class: 'mission', lang: 'en' }, session.mission),
+    h('p', { class: 'mission' }, session.mission),
   ];
 
   const nextDay = state.homework[key]?.due ?? nextPlannedDay(state.weekdays, today, true);
@@ -175,7 +174,6 @@ export function sessionView(ctx) {
       const given = Object.values(answers);
       const score = given.length ? { right: given.filter((a) => a === 0).length, total: given.length } : null;
       const date = ctx.now();
-      const before = sessionsDone(state.log);
       state.log.push({ id: newId(), date, level, session: n, minutes: checkedMinutes(checks, parts), rating, counted, note: note.value.trim(), quiz: score });
       state.homework = assign(state.homework, level, n, state.weekdays, date);
       state.draft = null;
@@ -183,8 +181,7 @@ export function sessionView(ctx) {
       commit();
       stamp(date, counted);
       const message = counted ? t('Session {n} done. Your homework is waiting.', { n }) : t('Practice logged. Session {n} stays next.', { n });
-      const fresh = unlockedWords(sessionsDone(state.log)).slice(unlockedCount(before)).map(([, en]) => en);
-      toast(state.lang === 'mix' && fresh.length ? `${message} ${t('New in English: {words}', { words: fresh.join(', ') })}` : message);
+      toast(message);
       go('#today');
     },
   },
@@ -238,7 +235,7 @@ export function sessionView(ctx) {
       dots[i].classList.toggle('done', done);
       if (name === step) dots[i].setAttribute('aria-current', 'step');
       else dots[i].removeAttribute('aria-current');
-      dots[i].setAttribute('aria-label', plain(`${nameOf(name)}${done ? `, ${t('done')}` : ''}`));
+      dots[i].setAttribute('aria-label', `${nameOf(name)}${done ? `, ${t('done')}` : ''}`);
     });
     const wrap = step === 'wrap';
     prevBtn.hidden = step === STEPS[0];
@@ -247,7 +244,7 @@ export function sessionView(ctx) {
     nextBtn.hidden = wrap;
     finishBtn.hidden = !wrap;
     finishBtn.disabled = count === 0;
-    finishHint.replaceChildren(...rich(count === 0 ? t('Tick at least one part to log this session.') : t('{n} minutes will be logged.', { n: checkedMinutes(checks, parts) })));
+    finishHint.textContent = count === 0 ? t('Tick at least one part to log this session.') : t('{n} minutes will be logged.', { n: checkedMinutes(checks, parts) });
     advanceHost.hidden = count === 0;
     const value = advance ?? suggestAdvance(checks, rating);
     advanceHost.replaceChildren(h('p', { class: 'field-label' }, t('Next time')),
@@ -256,7 +253,7 @@ export function sessionView(ctx) {
       }, 'advance'));
   }
 
-  const goal = h('p', { class: 'goal', lang: 'en' }, session.goal);
+  const goal = h('p', { class: 'goal' }, session.goal);
 
   /** Puts one step on screen and quiets whatever the last one was playing. */
   function display(name) {
@@ -284,8 +281,8 @@ export function sessionView(ctx) {
       h('a', { class: 'icon-btn', href: '#today', 'aria-label': t('Close session') }, icon('cross')),
       h('nav', { class: 'stepper', 'aria-label': t('Session steps') }, dots)),
     h('div', { class: 'session-title' },
-      h('h1', { lang: 'en' }, session.t),
-      h('p', { class: 'muted' }, t('{level} · Session {n} of {total} · {focus}', { level: t(LEVEL_NAMES[level]), n, total: TOTAL_SESSIONS, focus: t(FOCUS[session.f]) }), session.checkpoint && ` · ${plain(t('Checkpoint'))}`),
+      h('h1', {}, session.t),
+      h('p', { class: 'muted' }, t('{level} · Session {n} of {total} · {focus}', { level: t(LEVEL_NAMES[level]), n, total: TOTAL_SESSIONS, focus: t(FOCUS[session.f]) }), session.checkpoint && ` · ${t('Checkpoint')}`),
       goal),
     panels.map((p) => p.el),
     h('div', { class: 'session-bar' }, prevBtn, h('span', { class: 'spacer' }), skipBtn, undoBtn, nextBtn, finishBtn));

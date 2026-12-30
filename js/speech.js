@@ -1,6 +1,6 @@
 // Read-aloud and record-and-compare. Recordings stay in memory: never saved, never sent.
-import { h, icon, button, toast, rich } from './ui.js';
-import { t, plain } from './i18n.js';
+import { h, icon, button, toast } from './ui.js';
+import { t } from './i18n.js';
 
 export const canSpeak = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 export const canRecord = () => !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
@@ -16,7 +16,7 @@ export function speak(text, rate = 0.95) {
     return false;
   }
   speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(plain(text));
+  const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'en-US';
   utterance.rate = rate;
   const chosen = voice();
@@ -48,7 +48,7 @@ export function createRecorder() {
     const idle = () => {
       btn.classList.remove('live');
       btn.setAttribute('aria-pressed', 'false');
-      text.replaceChildren(...rich(t('Record again')));
+      text.textContent = t('Record again');
     };
 
     btn.addEventListener('click', async () => {
@@ -87,7 +87,7 @@ export function createRecorder() {
       media.start();
       btn.classList.add('live');
       btn.setAttribute('aria-pressed', 'true');
-      text.replaceChildren(...rich(t('Stop recording')));
+      text.textContent = t('Stop recording');
     });
     host.append(btn, player);
     return host;

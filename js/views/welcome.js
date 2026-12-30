@@ -1,5 +1,5 @@
-// First visit: three questions, a placement test, the result, then the week. "#test" retakes only the test.
-import { h, icon, button, segmented, headline, toast, reducedMotion, plural, rich } from '../ui.js';
+// First visit: two questions, a placement test, the result, then the week. "#test" retakes only the test.
+import { h, icon, button, segmented, headline, toast, reducedMotion, plural } from '../ui.js';
 import { t, msg } from '../i18n.js';
 import { speak, canSpeak } from '../speech.js';
 import { shuffledOrder } from '../quiz.js';
@@ -8,7 +8,7 @@ import { QUESTIONS } from '../data/placement.js';
 import { LEVEL_NAMES } from '../course.js';
 import { setGoal } from '../schedule.js';
 import { MINUTES } from '../store.js';
-import { dayPicker, onOff } from './parts.js';
+import { dayPicker } from './parts.js';
 import { importBackup } from './settings.js';
 
 const HARDEST = [['speaking', msg('Speaking')], ['listening', msg('Listening')], ['grammar', msg('Grammar')], ['vocabulary', msg('Words')], ['writing', msg('Writing')], ['reading', msg('Reading')]];
@@ -24,7 +24,6 @@ export function welcomeView(ctx) {
   const retake = ctx.route.name === 'test';
   const stage = h('div', { class: 'stage' });
   let claim = state.level;
-  let helpChosen = false;
 
   function show(...nodes) {
     stage.replaceChildren(h('div', { class: 'step-in' }, nodes));
@@ -41,13 +40,10 @@ export function welcomeView(ctx) {
         h('span', {}, h('strong', {}, t(name)), h('span', {}, t(text))))));
     show(
       h('header', { class: 'page-head' },
-        h('div', {}, title(t('Get lancar in English')), h('p', {}, t('Lancar means fluent. Answer three questions, take a short test, and get a course that fits your week.')))),
+        h('div', {}, title(t('Get lancar in English')), h('p', {}, t('Lancar means fluent. Answer two questions, take a short test, and get a course that fits your week.')))),
       h('section', {}, h('h2', {}, t('1. How is your English now?')), list),
       h('section', {}, h('h2', {}, t('2. What feels hardest?')),
         segmented(t('Hardest skill'), HARDEST.map(([value, name]) => [value, t(name)]), state.hardest, (v) => { state.hardest = v; commit(); }, 'hard')),
-      h('section', {}, h('h2', {}, t('3. Indonesian help?')),
-        h('p', { class: 'muted', lang: 'id' }, 'Tampilkan penjelasan singkat dalam bahasa Indonesia.'),
-        onOff(t('Indonesian help'), state.help, (v) => { state.help = v; helpChosen = true; commit(); }, 'help')),
       h('div', { class: 'actions' },
         button(t('Take the pre-test'), { variant: 'go', iconName: 'arrow', onclick: () => test(claim) }),
         button(t('Skip the test'), { variant: 'line', onclick: () => week(claim) })),
@@ -55,21 +51,13 @@ export function welcomeView(ctx) {
         toast(t('Backup restored.'));
         go('#today');
       })));
-    list.addEventListener('change', () => defaultHelp(claim));
   }
 
-  // Beginners get Indonesian help, others do not, until the learner chooses for themselves.
-  function defaultHelp(level) {
-    if (helpChosen) return;
-    state.help = level === 'beginner';
-    for (const b of stage.querySelectorAll('[data-key^="help-"]')) b.setAttribute('aria-pressed', String((b.dataset.value === 'on') === state.help));
-  }
-
-  // Past the first step a redraw would lose your place, so the language switch hides.
-  const lockLanguage = () => { document.documentElement.dataset.testing = ''; };
+  // Past the first step the gear hides, so a stray tap cannot lose your place.
+  const lockChrome = () => { document.documentElement.dataset.testing = ''; };
 
   function test(start) {
-    lockLanguage();
+    lockChrome();
     const set = state.placement ? 1 - state.placement.set : 0;
     const results = {};
     const answers = [];
@@ -140,9 +128,8 @@ export function welcomeView(ctx) {
   }
 
   function week(level) {
-    lockLanguage();
+    lockChrome();
     state.level = level;
-    defaultHelp(level);
     commit();
     let weekdays = [...state.weekdays];
     const start = button(t('Start learning'), {
@@ -159,7 +146,7 @@ export function welcomeView(ctx) {
     });
     const summary = h('p', { class: 'muted' });
     const describe = () => {
-      summary.replaceChildren(...rich(weekdays.length ? t('The {level} course takes about {weeks} at this pace.', { level: t(LEVEL_NAMES[level]).toLowerCase(), weeks: plural(Math.ceil(24 / weekdays.length), msg('{n} week'), msg('{n} weeks')) }) : ''));
+      summary.textContent = weekdays.length ? t('The {level} course takes about {weeks} at this pace.', { level: t(LEVEL_NAMES[level]).toLowerCase(), weeks: plural(Math.ceil(24 / weekdays.length), msg('{n} week'), msg('{n} weeks')) }) : '';
       start.disabled = !weekdays.length;
     };
     describe();

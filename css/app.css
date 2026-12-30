@@ -120,20 +120,16 @@ button { cursor: pointer; touch-action: manipulation; }
 .brand { display: flex; align-items: center; gap: var(--s2); margin-right: auto; min-height: 44px; font-size: var(--t-l); font-weight: 800; text-transform: uppercase; text-decoration: none; }
 .brand svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .week-label { font-size: var(--t-s); }
-.lang .segmented { flex-wrap: nowrap; gap: 0; border: 1px solid rgb(255 255 255 / 0.7); border-radius: 8px; }
-.lang .segmented button { min-height: 42px; min-width: 40px; padding: 0 var(--s2); border: 0; border-radius: 7px; font-size: var(--t-s); }
 .icon-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 8px; text-decoration: none; }
 .icon-btn:hover, .icon-btn[data-current] { background: var(--ink); color: var(--page); }
 @media (max-width: 560px) { .week-label { display: none; } .top { padding-right: var(--s3); } }
-[data-testing] .lang, [data-testing] #settings-link, :root[data-route='welcome'] #settings-link { visibility: hidden; }
-.lang .segmented button[aria-pressed='true'], .top .icon-btn:hover, .top .icon-btn[data-current] { background: #fff; color: var(--band); }
+[data-testing] #settings-link, :root[data-route='welcome'] #settings-link { visibility: hidden; }
+.top .icon-btn:hover, .top .icon-btn[data-current] { background: #fff; color: var(--band); }
 .top :focus-visible { outline-color: #fff; }
 /* Inside a session the header goes neutral, so the lesson is what stands out. */
 :root[data-route='session'] .top { background: var(--page); color: var(--ink); border-bottom: 1px solid var(--line); }
-:root[data-route='session'] .lang .segmented { border-color: var(--line-strong); }
-:root[data-route='session'] .lang .segmented button[aria-pressed='true'], :root[data-route='session'] .top .icon-btn:hover { background: var(--ink); color: var(--page); }
+:root[data-route='session'] .top .icon-btn:hover { background: var(--ink); color: var(--page); }
 :root[data-route='session'] .top :focus-visible { outline-color: var(--ink); }
-.sw { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 .nav {
   position: fixed;
@@ -423,7 +419,6 @@ audio { width: 100%; max-width: 340px; height: 44px; }
 .video-title { font-weight: 600; }
 .points { padding-left: var(--s5); font-size: var(--t-l); }
 .points li + li { margin-top: var(--s2); }
-.help { padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--note-bg); }
 .slip, .mission { padding: var(--s4); border: 1px solid var(--line-strong); border-radius: var(--radius); }
 .slip > * + * { margin-top: var(--s2); }
 .slip > p { font-size: var(--t-l); }
@@ -538,7 +533,7 @@ label, legend, .field-label { font-weight: 600; }
     padding: var(--s4) var(--s3);
     overflow-y: auto;
   }
-  /* The margin under the brand leaves room for the menu, so language and date sit right below it. */
+  /* The margin under the brand leaves room for the menu, so the date sits right below it. */
   :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .brand { margin: 0 0 calc(var(--menu) + var(--s5)); padding: 0 var(--s3); }
   :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) .week-label { order: 1; padding: 0 var(--s3); }
   :root:not([data-route='welcome'], [data-route='test'], [data-route='session']) #settings-link { display: none; }

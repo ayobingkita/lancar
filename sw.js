@@ -1,5 +1,5 @@
 // Offline support: cache the whole app once, serve it from cache, swap caches when VERSION changes.
-const VERSION = 'lancar-f778e73c47';
+const VERSION = 'lancar-e1e5bb4266';
 const ASSETS = [
   './',
   './index.html',

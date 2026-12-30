@@ -45,7 +45,7 @@ export function progressView(ctx) {
   const logList = recent.length
     ? h('ul', { class: 'log' }, recent.map((e) => h('li', {},
         h('div', {},
-          h('span', { class: 'row-title', lang: 'en' }, getSession(e.level, e.session).t),
+          h('span', { class: 'row-title' }, getSession(e.level, e.session).t),
           h('span', { class: 'muted' }, [formatDate(e.date, 'full'), t(LEVEL_NAMES[e.level]), t('{n} min', { n: e.minutes }), e.rating && t({ easy: msg('felt easy'), right: msg('felt just right'), hard: msg('felt hard') }[e.rating]), e.quiz && t('quiz {right}/{total}', e.quiz), !e.counted && t('will repeat')].filter(Boolean).join(' · ')),
           e.note && h('q', {}, e.note)),
         confirmButton(t('Remove'), t('Tap to remove'), () => {

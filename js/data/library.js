@@ -1,5 +1,8 @@
 // Free places to practise outside the sessions: [title, url, skill, what to do there].
 export const SOURCES = [
+  ['Kampung Inggris LC', 'https://www.youtube.com/@kampunginggrislc', 'Grammar', 'Grammar lessons in Indonesian from a course in Kampung Inggris, Pare.'],
+  ['Mr Bob Kampung Inggris', 'https://www.youtube.com/@mrbobkampunginggris', 'Speaking', 'Short speaking and grammar videos in Indonesian.'],
+  ['Englishvit', 'https://www.youtube.com/@englishvit', 'Speaking', 'Everyday conversation lessons in Indonesian.'],
   ['BBC Learning English', 'https://www.bbc.co.uk/learningenglish', 'Listening', 'Short programmes with transcripts. Try “6 Minute English” twice: once without text.'],
   ['VOA Learning English', 'https://learningenglish.voanews.com/', 'Listening', 'News read slowly and clearly. Good for beginners moving to real news.'],
   ['ELLLO', 'https://elllo.org/', 'Listening', 'Many accents, sorted by level, with quizzes.'],

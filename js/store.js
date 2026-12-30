@@ -2,7 +2,7 @@
 // SLINKEY is served from the same web address, so every key here starts with "lancar:".
 import { dateKey, weekStart, PHASES, TOTAL_SESSIONS } from './schedule.js';
 import { LEVELS, SKILLS } from './placement.js';
-import { LANGS, msg } from './i18n.js';
+import { msg } from './i18n.js';
 
 export const VERSION = 1;
 export const KEY = 'lancar:v1';
@@ -19,9 +19,7 @@ export function defaultState(today = dateKey()) {
     since: today,
     level: 'intermediate',
     hardest: null,
-    help: false,
     theme: 'dark',
-    lang: 'en',
     weekdays: [0, 2, 4],
     minutes: 30,
     goalHistory: [{ from: weekStart(today), goal: 3 }],
@@ -159,9 +157,7 @@ export function sanitize(raw, today = dateKey()) {
     since: date(raw.since) ?? log.map((e) => e.date).sort()[0] ?? today,
     level: LEVELS.includes(raw.level) ? raw.level : base.level,
     hardest: SKILLS.concat('speaking', 'writing').includes(raw.hardest) ? raw.hardest : null,
-    help: raw.help === true,
     theme: THEMES.includes(raw.theme) ? raw.theme : base.theme,
-    lang: LANGS.includes(raw.lang) ? raw.lang : base.lang,
     weekdays: weekdays.length ? weekdays : base.weekdays,
     minutes: MINUTES.includes(raw.minutes) ? raw.minutes : base.minutes,
     goalHistory: goalHistory.length ? goalHistory : base.goalHistory,

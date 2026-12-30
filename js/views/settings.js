@@ -1,11 +1,11 @@
 // Choices about learning, the screen and your data.
 import { h, button, segmented, confirmButton, toast, plural } from '../ui.js';
-import { t, msg, getLang, unlockedWords, sessionsDone } from '../i18n.js';
+import { t, msg } from '../i18n.js';
 import { setGoal } from '../schedule.js';
 import { LEVEL_NAMES } from '../course.js';
 import { LEVELS } from '../placement.js';
 import { exportJSON, importJSON, defaultState, MINUTES } from '../store.js';
-import { dayPicker, onOff, pageHead } from './parts.js';
+import { dayPicker, pageHead } from './parts.js';
 
 /** File picker that previews a backup and asks before replacing anything. */
 export function importBackup(ctx, onDone) {
@@ -45,16 +45,6 @@ function download(state, today) {
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
-/** Everything that has switched so far, so a forgotten word can be looked up. */
-function wordList(finished) {
-  const words = unlockedWords(finished);
-  return h('details', {},
-    h('summary', {}, t('Words now in English'), ` (${words.length})`),
-    words.length
-      ? h('ul', { class: 'points' }, words.map(([id, en]) => h('li', {}, h('span', { lang: 'en' }, en), ` = ${id}`)))
-      : h('p', { class: 'muted' }, t('No words have switched yet. Finish a session.')));
-}
-
 const field = (label, ...children) => h('div', { class: 'field' }, h('h3', {}, label), ...children);
 
 export function settingsView(ctx) {
@@ -79,16 +69,7 @@ export function settingsView(ctx) {
         state.minutes = v;
         commit();
       }, 'minutes'))),
-    h('section', {}, h('h2', {}, t('Language and display')),
-      field(t('Language'), segmented(t('Language'), [['en', 'English'], ['id', 'Indonesia'], ['mix', 'Campur']], state.lang, (v) => {
-        state.lang = v;
-        commit();
-        render();
-      }, 'language'), getLang() === 'mix' && wordList(sessionsDone(state.log))),
-      field(t('Indonesian help'), onOff(t('Indonesian help'), state.help, (v) => {
-        state.help = v;
-        commit();
-      }, 'help')),
+    h('section', {}, h('h2', {}, t('Display')),
       field(t('Theme'), segmented(t('Theme'), [['auto', t('Follow phone')], ['light', t('Day')], ['dark', t('Evening')]], state.theme, (v) => {
         state.theme = v;
         commit();

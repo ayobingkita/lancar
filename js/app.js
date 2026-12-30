@@ -3,8 +3,8 @@ import { dateKey, weekStart } from './schedule.js';
 import { load, save, KEY } from './store.js';
 import { LEVELS } from './placement.js';
 import { loadLevel } from './course.js';
-import { h, icon, toast, reducedMotion, formatDate, segmented } from './ui.js';
-import { t, msg, plain, setLang, sessionsDone } from './i18n.js';
+import { h, icon, toast, reducedMotion, formatDate } from './ui.js';
+import { t, msg } from './i18n.js';
 import { welcomeView } from './views/welcome.js';
 import { todayView } from './views/today.js';
 import { courseView } from './views/course.js';
@@ -44,7 +44,7 @@ function applyTheme() {
   if (page) document.querySelector('meta[name="theme-color"]').content = page;
 }
 
-const NAV = [['today', msg('Today')], ['course', msg('Course')], ['homework', msg('Homework')], ['library', msg('Library')], ['progress', msg('Progress')]];
+const NAV = [['today', msg('Today')], ['course', msg('Course')], ['homework', msg('Tasks')], ['library', msg('Library')], ['progress', msg('Progress')]];
 const VIEWS = { welcome: welcomeView, test: welcomeView, today: todayView, course: courseView, session: sessionView, homework: homeworkView, library: libraryView, progress: progressView, settings: settingsView };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
@@ -53,40 +53,17 @@ let shownRoute = null;
 let shownDay = dateKey();
 let drawCount = 0;
 
-let frameKey = '';
-/** Navigation, language switch and skip link: redrawn only when the wording changes. */
+/** Navigation, gear and skip link: the wording never changes, so they are drawn once. */
 function paintFrame() {
-  const finished = sessionsDone(state.log);
-  setLang(state.lang, finished);
-  const key = `${state.lang}:${finished}`;
-  if (key === frameKey) return;
-  frameKey = key;
-  document.documentElement.lang = state.lang === 'en' ? 'en' : 'id';
-  nav.setAttribute('aria-label', plain(t('Main')));
+  nav.setAttribute('aria-label', t('Main'));
   const tab = (route, label, extra = '', glyph = route) => h('a', { class: `tab${extra}`, href: `#${route}`, 'data-route': route }, icon(glyph), h('span', {}, t(label)));
   // Settings is a sixth row in the desktop sidebar only; phones keep the gear in the header.
   nav.replaceChildren(...NAV.map(([route, label]) => tab(route, label)), tab('settings', msg('Settings'), ' tab-settings', 'gear'));
   const gear = document.getElementById('settings-link');
-  gear.setAttribute('aria-label', plain(t('Settings')));
+  gear.setAttribute('aria-label', t('Settings'));
   gear.replaceChildren(icon('gear'));
-  document.querySelector('.skip').textContent = plain(t('Skip to content'));
-  document.getElementById('lang').replaceChildren(segmented(t('Language'), [['en', 'EN'], ['id', 'ID'], ['mix', 'Campur']], state.lang, (value) => {
-    state.lang = value;
-    commit();
-    draw(false);
-    document.querySelector(`[data-key="lang-${value}"]`)?.focus();
-  }, 'lang'));
+  document.querySelector('.skip').textContent = t('Skip to content');
 }
-
-/** A tapped switched word shows what it was. Inside buttons and links the tap keeps its own job. */
-function showOriginal(event) {
-  const word = event.target.closest?.('.sw');
-  if (word && !word.closest('a, button, label, summary')) toast(`${word.textContent} = ${word.dataset.id}`);
-}
-document.addEventListener('click', showOriginal);
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') showOriginal(event);
-});
 
 const go = (hash) => {
   if (location.hash === hash) draw(true);
@@ -113,11 +90,10 @@ function levelsFor(route) {
 function paint(route, isNewPage) {
   const focusKey = document.activeElement?.dataset?.key;
   const scroll = window.scrollY;
-  // A redraw of the same page (for example a language change) keeps what was typed and picked.
+  // A redraw of the same page (for example a course change) keeps what was typed and picked.
   const typed = isNewPage ? [] : [...view.querySelectorAll('input[id], textarea[id]')].map((el) => [el.id, el.value]);
   const rated = isNewPage ? null : view.querySelector('[data-key^="rating-"][aria-pressed="true"]')?.dataset.key;
   cleanup?.();
-  paintFrame();
   const today = dateKey();
   shownDay = today;
   const ctx = {
@@ -139,8 +115,8 @@ function paint(route, isNewPage) {
 
   document.documentElement.dataset.route = route.name;
   document.documentElement.dataset.level = route.level ?? state.level;
-  document.title = `${plain(page.title)} · LANCAR`;
-  document.getElementById('week-label').textContent = plain(t('Week of {date}', { date: formatDate(weekStart(today), 'date') }));
+  document.title = `${page.title} · LANCAR`;
+  document.getElementById('week-label').textContent = t('Week of {date}', { date: formatDate(weekStart(today), 'date') });
   document.getElementById('settings-link').toggleAttribute('data-current', route.name === 'settings');
   for (const tab of nav.querySelectorAll('.tab')) {
     if (tab.dataset.route === route.name) tab.setAttribute('aria-current', 'page');
@@ -153,7 +129,6 @@ function paint(route, isNewPage) {
     if (field && field.type !== 'file') field.value = value;
   }
   if (rated) view.querySelector(`[data-key="${rated}"]`)?.click();
-  for (const word of view.querySelectorAll('.sw')) if (!word.closest('a, button, label, summary')) word.tabIndex = 0;
 
   if (isNewPage) {
     window.scrollTo(0, 0);
@@ -204,6 +179,7 @@ window.addEventListener('storage', (event) => {
 // Browsers without View Transitions fade new pages in with CSS instead.
 document.documentElement.classList.toggle('no-vt', !document.startViewTransition);
 applyTheme();
+paintFrame();
 draw(false);
 if (boot.recovered) toast(t('Saved data could not be read, so LANCAR started fresh. A copy was kept on this device.'));
 

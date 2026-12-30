@@ -48,7 +48,9 @@ export function libraryView({ state, commit, render }) {
 
   const el = h('div', { class: 'page library' },
     pageHead(t('Library'), t('Free places to practise between sessions.')),
-    h('section', {}, h('h2', {}, t('Good sources')), sources),
+    h('section', {}, h('h2', {}, t('Good sources')),
+      h('p', { class: 'muted' }, t('Most of these sites are in English. The ones marked “in Indonesian” explain in Indonesian.')),
+      sources),
     h('section', {}, h('h2', {}, t('My links')), mine, form));
 
   return { el, title: t('Library') };

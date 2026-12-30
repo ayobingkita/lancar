@@ -23,7 +23,7 @@ export function homeworkView(ctx) {
     onDoneChange.today = today;
     const details = h('details', { class: `hw-card ${status(item, today)}`, open: openKeys.has(item.key) },
       h('summary', { 'data-key': `hw-${item.key}` },
-        h('span', { class: 'row-title', lang: 'en' }, session.t),
+        h('span', { class: 'row-title' }, session.t),
         h('span', { class: 'row-meta' }, `${t(LEVEL_NAMES[level])} ${n}`),
         h('span', { class: 'due' }, dueLabel(item, today))),
       homeworkForm(ctx, item.key, session, { onDoneChange }));
